@@ -24,4 +24,4 @@ If your server already has a world in `world/`, set `level-name=world` in `serve
 
 ## Updating
 
-Stop the server, replace the jar, and start it again. Realm and template data is stored beside your worlds and is not changed by the jar. Data written by pre-release layouts is not migrated; see [Known limitations](limitations.md).
+Stop the server, replace the jar, and start it again. Realm and template data is stored beside your worlds and is not changed by the jar.
