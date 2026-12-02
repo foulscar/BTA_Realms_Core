@@ -14,22 +14,37 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      website_present: ${{ steps.website.outputs.present }}
     steps:
       - uses: actions/checkout@v4
+      - id: website
+        run: |
+          if [ -d website ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Website sources are absent; skipping docs build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.website.outputs.present == 'true'
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci
+        if: steps.website.outputs.present == 'true'
         working-directory: website
       - run: npm run build
+        if: steps.website.outputs.present == 'true'
         working-directory: website
       - uses: actions/upload-pages-artifact@v3
+        if: steps.website.outputs.present == 'true'
         with:
           path: website/build
   deploy:
     needs: build
+    if: needs.build.outputs.website_present == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
