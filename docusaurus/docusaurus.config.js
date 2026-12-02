@@ -30,6 +30,7 @@ const config = {
     ({
       navbar: {
         title: 'Realms! Core',
+        logo: {alt: 'Realms! Core', src: 'img/logo.svg'},
         items: [
           {type: 'docSidebar', sidebarId: 'serverSidebar', position: 'left', label: 'Server Docs'},
           {type: 'docSidebar', sidebarId: 'apiSidebar', position: 'left', label: 'API Docs'},

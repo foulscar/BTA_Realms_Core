@@ -3,6 +3,8 @@ slug: /intro
 sidebar_position: 1
 ---
 
+![Realms! Core](/img/realms_header.png)
+
 # Realms! Core
 
 Realms! Core is a server-side Fabric mod for [Better than Adventure](https://www.betterthanadventure.net/) 8.0.1. It adds **realms**: named groups of dimensions that can be created, loaded, unloaded and deleted while the server is running.
