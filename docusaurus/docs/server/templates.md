@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Templates
 
-A template stores the terrain and settings that new realms are copied from, so you can create as many identical realms as you like.
+A template stores the terrain and settings that new realms are copied from. Realms created from the same template start from the same layout.
 
 ## Create and edit
 

@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Quick start
 
-Everything below is typed in game as an operator.
+The commands below are run in game by an operator. The console cannot run the player-context subcommands (`enter`, `leave`, `edit`, `save`).
 
 ## 1. Create a template
 
@@ -15,7 +15,7 @@ A template is a saved world that new realms are copied from. Create one and buil
 /realms template edit lobby:overworld
 ```
 
-You are moved into a scratch copy of the template's overworld. Build whatever you want, then save:
+You are moved into a scratch copy of the template's overworld (`<name>_edit`). Make your changes, then save them back into the template:
 
 ```text
 /realms template save

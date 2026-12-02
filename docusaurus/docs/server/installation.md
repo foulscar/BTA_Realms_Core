@@ -6,30 +6,28 @@ sidebar_position: 1
 
 ## Requirements
 
-- A Better than Adventure **8.0.1** server running the BTA Fabric loader.
+- Better than Adventure **8.0.1** with the BTA Fabric loader.
 - [HalpLibe](https://github.com/Turnip-Labs/halplibe) 6.2.0 for BTA 8.0.1.
 - Java 17 or newer.
 
+The mod is server-side only. Clients are not modified.
+
 ## Install
 
-1. Stop the server.
-2. Put `realmscore-<version>.jar` in the server's `mods` folder.
-3. Start the server. The first start creates the `realms_*` folders described in [Disk layout](disk-layout.md).
+Copy `realmscore-<version>.jar` into the server's `mods/` directory and start the server. On first start the mod creates the `realms_*` directories described in [Disk layout](disk-layout.md).
 
-Players connect with an unmodified client.
+## Level folder
 
-## The default world folder changes
-
-When `level-name` is **not** set in `server.properties`, Realms! Core makes the server use `realms_PERSISTENT/DEFAULT` as its world folder instead of `world`. That folder is the **DEFAULT realm**: your normal survival world.
+If `level-name` is not set in `server.properties`, the mod sets the server's world folder to `realms_PERSISTENT/DEFAULT` instead of `world`. That folder is the [DEFAULT realm](concepts.md#the-default-realm).
 
 :::warning Existing worlds
-If your server already has a world in `world/`, set `level-name=world` in `server.properties` before you install the mod. Otherwise the server starts a new world in `realms_PERSISTENT/DEFAULT`.
+If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start with the mod. Otherwise the server creates an empty level in `realms_PERSISTENT/DEFAULT` and leaves `world/` unused.
 :::
 
 ## Permissions
 
-`/realms personal` (when enabled) and `/realms help` are open to every player. Everything else needs **admin** (operator) rights.
+`/realms help` and `/realms personal` (when [personal realms](personal-realms.md) are enabled) are open to all players. All other subcommands require operator rights.
 
 ## Updating
 
-Replace the jar and restart. Realm and template data are stored next to your worlds and are not touched by the jar. The mod does not migrate data written by older, pre-release layouts.
+Stop the server, replace the jar, and start it again. Realm and template data is stored beside your worlds and is not changed by the jar. Data written by pre-release layouts is not migrated; see [Known limitations](limitations.md).
