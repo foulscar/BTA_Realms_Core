@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "realms.core.internal.mixin",
+  "compatibilityLevel": "JAVA_${java}",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "mixins": [
+    "MinecraftServerMixin",
+    "WorldMixin",
+    "LevelStorageBaseMixin",
+    "LevelStorageServerMixin",
+    "SaveFormatBaseMixin",
+    "PlayerListAccessor",
+    "PlayerListMixin",
+    "PlayerServerMixin",
+    "PlayerMixin",
+    "PlayerManagerAccessor",
+    "DimensionAccessor",
+    "DimensionMixin",
+    "PacketHandlerLoginMixin",
+    "PacketHandlerServerMixin",
+    "PortalHandlerMixin",
+    "CommandSpawnMixin"
+  ],
+  "client": []
+}

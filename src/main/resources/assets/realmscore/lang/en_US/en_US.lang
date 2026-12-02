@@ -1,0 +1,256 @@
+# Command output (RealmCommand)
+realmscore.command.header=§aRealms! Core§r %s
+realmscore.command.you_are_in=§6You are in:§r %s
+realmscore.command.editing_template_info=§8└ §rEditing template §a%s§r - /realms template save to store changes
+realmscore.command.more=§6More:§r /realms instance list, /realms template list
+realmscore.command.version_unknown=unknown
+realmscore.command.hint_from=§6from
+realmscore.command.hint_base_default=§2%s§r which defaults to the default world type for that dimension
+realmscore.command.hint_world_type=§5%s§r for the %s dimension
+realmscore.command.usage_personal=Usage: /realms personal
+realmscore.command.unknown=Unknown command
+realmscore.command.not_in_instance_info=You are not in a realm instance. Use /realms instance info <realm>
+realmscore.command.not_in_instance_reset=You are not in a realm instance. Use /realms instance reset <realm>[:<dimension>]
+realmscore.command.editing_template_reset=You are editing a template. Use /realms template reset to reset it
+realmscore.command.not_editing_template=You are not editing a template. Use /realms template reset <template>:<dimension>
+realmscore.command.copy_dimension_instance=Copy a dimension with /realms instance create %s:<dimension> from <template>:<dimension>
+realmscore.command.source_must_exist=Source must be an existing <template>:<dimension>
+realmscore.command.created_realm=Created realm %s
+realmscore.command.added_dimension=Added dimension %s to realm %s. Use /realms instance enter %s:%s
+realmscore.command.added_dimension_copy=Added dimension %s (copy of %s) to realm %s. Use /realms instance enter %s:%s
+realmscore.command.created_realm_from_template=Created %s realm %s from template %s. Use /realms instance enter %s
+realmscore.command.reset_dimension_hint=Reset one dimension with /realms template reset <template>:<dimension>
+realmscore.command.base_only_new_dimension=A base dimension only applies to a new dimension: /realms template create <template>:<dimension> <base>
+realmscore.command.copy_template_whole=Copy a whole template with /realms template create %s from <template>
+realmscore.command.created_template=Created template %s
+realmscore.command.created_template_from=Created template %s from %s
+realmscore.command.copy_dimension_template=Copy a dimension with /realms template create %s from <template>:<dimension>
+realmscore.command.created_template_dimension_from=Created dimension %s of template %s from %s
+realmscore.command.created_template_dimension=Created dimension %s (%s) of template %s
+realmscore.command.only_custom_default=Only custom dimensions of DEFAULT can be edited: /realms template edit DEFAULT:<dimension>
+realmscore.command.editing_template=Editing template %s. Use /realms template save to store your changes.
+realmscore.command.stand_in_template_edit=Stand in a template edit realm to save it.
+realmscore.command.saved_chunks=Saved %s chunks to template %s
+realmscore.command.whole_realm_only=Use only the name here (%s), not a dimension
+realmscore.command.loaded_dimension=Loaded dimension %s of realm %s
+realmscore.command.set_setting=Set %s=%s. New templates use it; existing templates keep their own flags.
+realmscore.command.set_personal_realms=Set personalRealms=%s. Players can use /realms personal %s.
+realmscore.command.personal_now=now
+realmscore.command.personal_no_longer=no longer
+realmscore.command.set_personal_template=Set personalTemplate=%s. New personal realms use it; existing ones keep their template.
+realmscore.command.set_template=Set %s=%s on template %s
+realmscore.command.set_realm=Set %s=%s on realm %s
+
+# Realm instances (RealmInstanceManager results)
+realmscore.instance.unloaded_realm=Unloaded realm %s
+realmscore.instance.unloaded_dimension=Unloaded dimension %s of realm %s
+realmscore.instance.reset_realm=Reset realm %s; it regenerates the next time its dimensions load
+realmscore.instance.reset_realm_base=Reset realm %s; its world (overworld, nether, drift, level data and player saves) is replaced when the server next starts
+realmscore.instance.reset_dimension_source=Reset %s:%s to %s:%s
+realmscore.instance.reset_dimension_seed=Reset %s:%s with a new seed; it regenerates the next time it loads
+realmscore.instance.reset_base_dimension=Reset %s:%s; it regenerates when the server next starts
+realmscore.instance.reset_template=Reset template %s:%s; it regenerates the next time it is used
+
+# Words used inside messages
+realmscore.word.persistent=persistent
+realmscore.word.temporary=temporary
+realmscore.word.true=§dtrue§r
+realmscore.word.false=§efalse§r
+realmscore.word.owner_realm=realm %s
+realmscore.word.owner_template=template %s
+realmscore.action.change_world_type=change its world type
+realmscore.action.reset_on_its_own=be reset on its own
+
+# Info and list output (RealmInfo)
+realmscore.info.loaded_realms=Loaded realms
+realmscore.info.templates=Templates
+realmscore.info.none=none
+realmscore.info.unable_list_templates=Unable to list templates: %s
+realmscore.info.label.dimensions=dimensions
+realmscore.info.label.origin=origin
+realmscore.info.label.template=template
+realmscore.info.label.players=players
+realmscore.info.label.flags=flags
+realmscore.info.label.routes=routes
+realmscore.info.label.persistent=persistent
+realmscore.info.label.loaded=loaded
+realmscore.info.flag.share_player_saves=sharePlayerSaves
+realmscore.info.flag.unload_when_idle=unloadWhenIdle
+realmscore.info.flag.load_on_startup=loadOnStartup
+realmscore.info.flag.respawn_in_realm=respawnInRealm
+realmscore.info.flag.save_player_coords=savePlayerCoords
+realmscore.info.flag.default_share_player_saves=defaultSharePlayerSaves
+realmscore.info.flag.default_unload_when_idle=defaultUnloadWhenIdle
+realmscore.info.flag.personal_realms=personalRealms
+realmscore.info.flag.personal_template=personalTemplate
+realmscore.info.tag.persistent=[persistent]
+realmscore.info.tag.temporary=[temporary]
+realmscore.info.tag.template_edit=[template edit]
+realmscore.info.tag.server_world=[server world]
+realmscore.info.tag.unloaded=[unloaded]
+realmscore.info.tag.unreadable=[unreadable]
+
+# Settings (RealmSettings)
+realmscore.settings.header=Realms! Core settings
+realmscore.settings.flag_defaults=Flag defaults
+realmscore.settings.features=Features
+realmscore.settings.file_comment=Realms! Core settings
+
+# Templates (RealmTemplateManager)
+realmscore.template.unknown=Unknown realm template: %s
+realmscore.template.default_exists=The DEFAULT template already exists
+realmscore.template.already_exists=Realm template already exists: %s
+
+# Players (RealmPlayerSaves)
+realmscore.player.save_coords_failed=Unable to save player coordinates to %s
+realmscore.player.load_coords_failed=Unable to load player coordinates from %s
+realmscore.player.index_missing_file=Player save index points to missing file %s
+realmscore.player.load_failed=Unable to load player data from %s
+realmscore.player.save_failed=Unable to save player data to %s
+realmscore.player.read_entries_failed=Unable to read realm entries from %s
+realmscore.player.record_entry_failed=Unable to record a realm entry in %s
+realmscore.player.save_index_failed=Unable to save player save index
+realmscore.player.spawn_unavailable=Cannot place player %s at the overworld spawn because dimension 0 is unavailable
+
+# Routes (RouteTarget, RealmRoutes)
+realmscore.route.missing=Route destination is missing
+realmscore.route.invalid_format=Invalid route destination format
+realmscore.route.invalid_option=Optional route field must be coordinates=x,y,z
+realmscore.route.coordinates_missing=Route coordinates must contain x,y,z
+realmscore.route.realm_format=Realm route must be realm:<name> or realm:<name>:<dimension>
+realmscore.route.unknown_prefix=Route destination must start with 'dimension:', 'local:' or 'realm:'
+realmscore.route.realm_unavailable=Routed destination realm is not loaded or persistent: %s
+realmscore.route.dimension_unavailable=Routed dimension %s of realm %s is unavailable
+realmscore.route.invalid_entry=Invalid route entry '%s' in %s
+
+# Errors and validation
+realmscore.error.player_only=This command can only be used by a player.
+realmscore.error.unknown_realm=Unknown realm: %s
+realmscore.error.unknown_realm_key=Unknown realm key '%s'. Use %s or route.<vanillaDimensionId>
+realmscore.error.unknown_template_key=Unknown template key '%s'. Use %s or route.<dimensionId>
+realmscore.error.unknown_setting=Unknown setting '%s'. Use %s
+realmscore.error.must_be_boolean='%s' must be true or false
+realmscore.error.invalid_value=Invalid value for '%s' in %s: %s
+realmscore.error.invalid_route=Invalid route '%s': %s
+realmscore.error.invalid_dimension_entry=Invalid dimension entry '%s' in %s
+realmscore.error.invalid_seed=Invalid seed for dimension %s of template %s: %s
+realmscore.error.realm_name_reserved_prefix=Realm names cannot start with %s
+realmscore.error.realm_name_invalid=Realm name must contain only letters, numbers, '.', '_' or '-'
+realmscore.error.template_name_invalid=Template name must contain only letters, numbers, '.', '_' or '-'
+realmscore.error.dimension_name_invalid=Dimension name must contain only letters, numbers, '.', '_' or '-'
+realmscore.error.dimension_name_digits=Dimension name cannot be only digits; those folders belong to the server's own dimensions
+realmscore.error.base_must_be_one_of=Base dimension must be one of %s
+realmscore.error.unknown_world_type=Unknown world type %s. Use one of %s
+realmscore.error.choose_base=Use a base dimension or a world type: %s
+realmscore.error.dimension_ids_in_use=All %s realm dimension IDs (0-%s) are in use
+realmscore.error.transfer_coordinates_finite=Transfer coordinates must be finite
+realmscore.error.default_flags_fixed=DEFAULT's flags are fixed: %s stays %s
+realmscore.error.save_player_coords_requires_share=savePlayerCoords stays true while sharePlayerSaves is false
+realmscore.error.load_on_startup_needs_persistent=loadOnStartup needs a persistent dimension in %s
+realmscore.error.load_on_startup_needs_keep=loadOnStartup needs keepWhenIdle, so set unloadWhenIdle to false in %s
+
+# Realm and dimension state errors
+realmscore.error.realm_no_dimension=Realm %s has no dimension %s
+realmscore.error.realm_no_loaded_dimension=Realm %s has no loaded dimension %s
+realmscore.error.realm_cannot_load_dimension=Realm %s cannot load dimension %s
+realmscore.error.realm_already_has_dimension=Realm %s already has dimension %s
+realmscore.error.realm_not_loaded=Realm %s is not loaded
+realmscore.error.realm_template_editing=Realm %s is a template being edited; use /realms template reset instead
+realmscore.error.realm_exists=Realm already exists: %s
+realmscore.error.dimension_not_loaded=Dimension %s of realm %s is not loaded
+realmscore.error.dimension_is_copy=Dimension %s of realm %s is a copy of a mod dimension and cannot %s; reset the whole realm instead
+realmscore.error.dimension_from_template=Dimension %s is based on a template; its world type comes from the template
+realmscore.error.dimension_loaded=Dimension %s is loaded; unload its realm before changing persistence
+realmscore.error.dimension_entry_not_compound=Dimension entry %s is not a compound
+realmscore.error.players_in_realm=Players are in %s:%s; they must leave it first
+realmscore.error.server_dimensions_not_realm=The server's own dimensions are not realm dimensions
+realmscore.error.server_dimensions_reset=The server's own dimensions cannot be reset
+realmscore.error.server_dimensions_persistent=The server's own dimensions are always persistent
+realmscore.error.server_world_unload=The server's own world cannot be unloaded; unload its dimensions one at a time
+realmscore.error.base_dimension_missing=No loaded base dimension with ID %s
+realmscore.error.no_player_manager=No player manager exists for parent dimension %s
+realmscore.error.template_no_dimension=Template %s has no dimension %s
+realmscore.error.template_no_dimension_quoted=Template %s has no dimension '%s'
+realmscore.error.template_already_has_dimension=Template %s already has dimension %s
+realmscore.error.personal_belongs_other=Personal realm %s belongs to another player
+realmscore.error.personal_reserved=Personal realm %s is reserved for another player's former name
+realmscore.error.personal_no_owner=Personal realm %s has no owner
+realmscore.error.personal_no_free_name=No free personal realm name is available for %s
+realmscore.error.personal_in_use=Your personal realm is in use and cannot be renamed right now
+realmscore.error.unable_load_realms=Unable to load realms
+realmscore.error.unable_load_realms_world=Unable to load realms for world %s
+realmscore.error.unable_load_persistent_realm=Unable to load persistent realm %s
+realmscore.error.unable_load_dimension=Unable to load dimension %s of realm %s
+realmscore.error.unable_open_storage=Unable to open storage for realm %s
+realmscore.error.unable_load_dimension_data=Unable to load dimension data for runtime ID %s
+realmscore.error.unable_save_dimension_data=Unable to save dimension data for runtime ID %s
+
+# World data files (RealmLevelData, RealmLevelStorage)
+realmscore.world.unable_load_level_data=Unable to load realm level data from %s
+realmscore.world.unable_save_level_data=Unable to save realm level data to %s
+realmscore.world.invalid_file_name=Invalid world data file name: %s
+realmscore.world.unable_create_directory=Unable to create world data directory %s
+realmscore.world.unable_copy_file=Unable to copy world data file from %s to %s
+
+# Log messages (not shown to players)
+realmscore.log.personal_rename_failed=Unable to rename personal realm of %s
+realmscore.log.reservations_read_failed=Unable to read personal realm name reservations
+realmscore.log.personal_renamed=Renamed personal realm %s to %s
+realmscore.log.temp_delete_failed=Unable to delete temporary files of realm %s
+realmscore.log.template_routes_update_failed=Unable to update template routes that point to %s
+realmscore.log.created_realm_persistent=Created persistent realm %s from template %s (origin %s not loaded)
+realmscore.log.created_realm_temporary=Created non-persistent realm %s from template %s (origin %s not loaded)
+realmscore.log.realm_unloaded=Unloaded realm %s
+realmscore.log.return_player_failed=Unable to return a player to %s:%s; they stay in the overworld
+realmscore.log.settings_read_failed=Unable to read %s; personal realms stay off
+realmscore.log.landing_hold_released=%s never stood on the held spot (%s, %s, %s) after %s ticks; releasing them
+realmscore.log.route_dimension_missing=Realm %s has no dimension for requested id %s; falling back to id %s
+realmscore.log.route_dimension_unavailable=Realm %s dimension %s unavailable; falling back to requested id %s
+realmscore.log.world_type_unregistered=World type %s of dimension %s in realm %s is not registered; using the default
+realmscore.log.created_dimension=Created dimension %s of realm %s with runtime ID %s
+realmscore.log.load_dimension_not_loaded=Cannot load dimension %s of realm %s: realm is not loaded or persistent
+realmscore.log.load_dimension_no_world=Cannot load dimension %s of realm %s: server dimension %s has no world
+realmscore.log.loaded_dimension=Loaded dimension %s of realm %s
+realmscore.log.load_dimension_failed=Cannot load dimension %s of realm %s: %s
+realmscore.log.startup_loaded=Loaded realm %s on startup
+realmscore.log.startup_load_failed=Unable to load realm %s on startup: %s
+realmscore.log.ignored_no_id=Ignoring personal realm folder %s: its realm.dat has no realm.id
+realmscore.log.ignored_id_mismatch=Ignoring realm folder %s: its realm.id %s does not match the folder name
+realmscore.log.ignored_failed=Ignoring realm folder %s: %s
+realmscore.log.pending_reset_applied=Applied the pending reset of %s
+
+# File comments
+realmscore.file.reservations_comment=Former personal realm names, mapped to the UUID of the player who owned them
+realmscore.file.player_index_comment=Player UUID to persistent realm world holding that player's realm save
+realmscore.error.world_directory_unknown=Cannot locate the active world directory before MinecraftServer.initWorld supplies its world name
+realmscore.error.world_name_blank=World name cannot be null or blank
+realmscore.error.pending_reset_failed=Unable to apply the pending reset of %s
+
+# Items
+realmscore.item.loading_pumpkin=Loading Pumpkin
+realmscore.help.single_line=Cannot display help on single-line command source
+realmscore.help.unknown=Unknown command '/%s'
+realmscore.help.header=§6Help: §a%s§r
+realmscore.help.footer=§6Use §a/%s help <command>§6 for details on one command§r
+realmscore.help.desc.realms.help=Show this help
+realmscore.help.desc.realms.personal=Enter your own persistent realm
+realmscore.help.desc.realms.info=Show the loaded realms and where you are
+realmscore.help.desc.realms.instance=Manage live realms
+realmscore.help.desc.realms.template=Manage realm templates
+realmscore.help.desc.realms.settings=View and change Realms! settings
+realmscore.help.desc.realms.instance.list=List loaded realms
+realmscore.help.desc.realms.instance.create=Create a realm or add a dimension to one
+realmscore.help.desc.realms.instance.info=Show a realm's details
+realmscore.help.desc.realms.instance.unload=Unload a realm or one dimension
+realmscore.help.desc.realms.instance.reset=Reset a realm or one dimension
+realmscore.help.desc.realms.instance.enter=Go to a realm or dimension
+realmscore.help.desc.realms.instance.leave=Return to the default world
+realmscore.help.desc.realms.instance.load=Load a realm or dimension without entering
+realmscore.help.desc.realms.instance.set=Change a realm's flags, origin, routes or world type
+realmscore.help.desc.realms.template.list=List templates
+realmscore.help.desc.realms.template.create=Create a template, or copy one from another
+realmscore.help.desc.realms.template.info=Show a template's details
+realmscore.help.desc.realms.template.edit=Edit a template in a temporary realm
+realmscore.help.desc.realms.template.save=Save the template you are editing
+realmscore.help.desc.realms.template.reset=Reset a template dimension
+realmscore.help.desc.realms.template.set=Change a template's flags, origin or routes
