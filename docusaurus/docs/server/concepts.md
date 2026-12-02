@@ -26,9 +26,9 @@ A realm has:
 A **dimension** is a world inside a realm, addressed as `realm:dimension`, for example `DEFAULT:nether`.
 
 - Every realm and template has `overworld`, `nether` and `drift`, based on BTA's three dimensions.
-- You can add **custom dimensions** that are based on one of those, optionally with a different world type.
+- You can add **custom dimensions** that are based on one of those or on a dimension added by another mod, optionally with a different world type.
 - Dimension names use letters, digits, `.`, `-` and `_`, and cannot be only digits.
-- Dimensions added by other mods belong to the server. `DEFAULT` uses them directly; every other realm gets its own temporary copy.
+- Dimensions added by other mods work like the vanilla three. `DEFAULT` uses them directly; every other realm gets its own copy, which can be saved, reset and reseeded like any other dimension.
 
 Players only ever see BTA's base dimension; which realm dimension they are in is the server's business.
 

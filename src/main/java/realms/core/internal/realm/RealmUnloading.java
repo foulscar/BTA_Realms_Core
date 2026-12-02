@@ -22,7 +22,6 @@ import static realms.core.internal.realm.RealmReset.HELD_REALMS;
 import static realms.core.internal.realm.RealmReset.evacuatePlayers;
 import static realms.core.internal.realm.RealmInstanceManager.LOGGER;
 import static realms.core.internal.realm.RealmInstanceManager.requireDimension;
-import static realms.core.internal.realm.RealmInstanceManager.requireNotCopy;
 import static realms.core.internal.realm.RealmRestore.loadRealms;
 import static realms.core.internal.realm.RealmRestore.persistDimension;
 
@@ -102,7 +101,6 @@ public final class RealmUnloading {
 
 	static void changeWorldType(MinecraftServer server, Realm realmInstance, String dimensionId, String worldType) throws IOException {
 		requireDimension(realmInstance, dimensionId);
-		requireNotCopy(realmInstance, dimensionId, Lang.t("realmscore.action.change_world_type"));
 		requireWorldType(worldType);
 		if (realmInstance.isTemplateBased(dimensionId)) {
 			throw new IllegalArgumentException(Lang.t("realmscore.error.dimension_from_template", dimensionId));

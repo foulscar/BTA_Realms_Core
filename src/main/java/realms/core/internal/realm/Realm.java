@@ -204,11 +204,6 @@ public final class Realm {
 		return isBase() && !definedDimensions.containsKey(dimensionId) && getBaseDimensionId(dimensionId) != null;
 	}
 
-	public boolean isImplicitDimension(String dimensionId) {
-		return !isBase() && !RealmDimension.DEFAULT_DIMENSIONS.containsKey(dimensionId) && !definedDimensions.containsKey(dimensionId)
-				&& RealmDimension.modDimensionId(dimensionId) != null;
-	}
-
 	public List<String> getDimensionIds() {
 		Set<String> names = new LinkedHashSet<>(RealmDimension.DEFAULT_DIMENSIONS.keySet());
 		names.addAll(RealmDimension.modDimensions().keySet());

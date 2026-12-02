@@ -134,9 +134,7 @@ public final class RealmRestore {
 	static void persistDimension(Realm realmInstance, String dimensionId) throws IOException {
 		if (realmInstance.isPersistent()) {
 			if (realmInstance.isDimensionPersistent(dimensionId)) {
-				if (!realmInstance.isImplicitDimension(dimensionId)) {
-					realmInstance.setRegistryDimension(dimensionId, dimensionEntry(realmInstance, dimensionId));
-				}
+				realmInstance.setRegistryDimension(dimensionId, dimensionEntry(realmInstance, dimensionId));
 			} else {
 				MetadataTags.remove(registry, realmInstance.registryKey(DIMENSION_PREFIX + dimensionId));
 			}

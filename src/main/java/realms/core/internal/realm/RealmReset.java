@@ -37,7 +37,6 @@ import static realms.core.internal.realm.RealmInstanceManager.loadRealmDimension
 import static realms.core.internal.realm.RealmRestore.persistDimension;
 import static realms.core.internal.realm.RealmCreation.registerRealm;
 import static realms.core.internal.realm.RealmInstanceManager.requireDimension;
-import static realms.core.internal.realm.RealmInstanceManager.requireNotCopy;
 import static realms.core.internal.realm.RealmInstanceManager.requirePersistentRealm;
 import static realms.core.internal.realm.RealmUnloading.unloadDimension;
 import static realms.core.internal.realm.RealmUnloading.unloadIfIdle;
@@ -54,7 +53,6 @@ public final class RealmReset {
 				return resetBaseDimension(realmInstance, dimensionId);
 			}
 			requireDimension(realmInstance, dimensionId);
-			requireNotCopy(realmInstance, dimensionId, Lang.t("realmscore.action.reset_on_its_own"));
 			boolean wasLoaded = realmInstance.getDimension(dimensionId) != null;
 			List<Occupant> occupants = evacuatePlayers(server, realmInstance, dimensionId);
 			unloadDimension(server, realmInstance, dimensionId);

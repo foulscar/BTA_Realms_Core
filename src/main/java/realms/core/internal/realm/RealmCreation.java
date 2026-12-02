@@ -87,7 +87,7 @@ public final class RealmCreation {
 		boolean sharePlayerSaves = template.flag(RealmFlag.SHARE_PLAYER_SAVES);
 		Map<String, Integer> definedDimensions = template.dimensions();
 		String origin = originOverride != null ? RealmDimension.idFromStored(originOverride) : template.origin();
-		if (!RealmDimension.DEFAULT_DIMENSIONS.containsKey(origin) && !definedDimensions.containsKey(origin)) {
+		if (!RealmDimension.DEFAULT_DIMENSIONS.containsKey(origin) && !definedDimensions.containsKey(origin) && RealmDimension.modDimensionId(origin) == null) {
 			throw new IllegalArgumentException(Lang.t("realmscore.error.template_no_dimension", realmTemplateId, origin));
 		}
 

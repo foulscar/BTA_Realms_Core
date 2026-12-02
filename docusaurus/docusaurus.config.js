@@ -31,8 +31,8 @@ const config = {
       navbar: {
         title: 'Realms! Core',
         items: [
-          {type: 'docSidebar', sidebarId: 'serverSidebar', position: 'left', label: 'Server owners'},
-          {type: 'docSidebar', sidebarId: 'apiSidebar', position: 'left', label: 'Mod developers'},
+          {type: 'docSidebar', sidebarId: 'serverSidebar', position: 'left', label: 'Server Docs'},
+          {type: 'docSidebar', sidebarId: 'apiSidebar', position: 'left', label: 'API Docs'},
         ],
       },
       footer: {style: 'dark', copyright: 'Realms! Core. A server-side Fabric mod for Better than Adventure 8.0.1.'},

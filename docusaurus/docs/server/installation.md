@@ -10,8 +10,6 @@ sidebar_position: 1
 - [HalpLibe](https://github.com/Turnip-Labs/halplibe) 6.2.0 for BTA 8.0.1.
 - Java 17 or newer.
 
-The mod is server-side only. Clients are not modified.
-
 ## Install
 
 Copy `realmscore-<version>.jar` into the server's `mods/` directory and start the server. On first start the mod creates the `realms_*` directories described in [Disk layout](disk-layout.md).
@@ -23,10 +21,6 @@ If `level-name` is not set in `server.properties`, the mod sets the server's wor
 :::warning Existing worlds
 If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start with the mod. Otherwise the server creates an empty level in `realms_PERSISTENT/DEFAULT` and leaves `world/` unused.
 :::
-
-## Permissions
-
-`/realms help` and `/realms personal` (when [personal realms](personal-realms.md) are enabled) are open to all players. All other subcommands require operator rights.
 
 ## Updating
 

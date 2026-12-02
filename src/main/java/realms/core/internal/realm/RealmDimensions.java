@@ -28,7 +28,6 @@ import java.util.List;
 
 import static realms.core.internal.realm.RealmRegistry.DIMENSIONS_BY_ID;
 import static realms.core.internal.realm.RealmRegistry.getDimensionDirectory;
-import static realms.core.internal.realm.RealmRegistry.isRealmDimension;
 import static realms.core.internal.template.RealmTemplateManager.getRealmTemplateWorldDirectory;
 
 public final class RealmDimensions {
@@ -76,7 +75,7 @@ public final class RealmDimensions {
 	}
 
 	public static List<String> baseChoiceNames() {
-		List<String> names = new ArrayList<>(RealmDimension.DEFAULT_DIMENSIONS.keySet());
+		List<String> names = new ArrayList<>(RealmDimension.defaultAndModIds());
 		names.addAll(worldTypeNames());
 		return names;
 	}
@@ -96,27 +95,19 @@ public final class RealmDimensions {
 		}
 	}
 
+	/** The vanilla dimension first, then mod dimensions, whose default world type is this one. */
 	public static int baseOfWorldType(String worldTypeName) {
 		WorldType worldType = requireWorldType(worldTypeName);
-		for (Dimension dimension : Dimension.getDimensionList().values()) {
-			if (dimension.defaultWorldType == worldType && !isRealmDimension(dimension.id)) {
-				Integer base = vanillaBaseOf(dimension);
-				if (base != null) {
-					return base;
-				}
+		List<Integer> candidates = new ArrayList<>(RealmDimension.DEFAULT_DIMENSIONS.values());
+		candidates.addAll(RealmDimension.modDimensions().values());
+		for (int id : candidates) {
+			Dimension dimension = Dimension.getDimensionList().get(id);
+			if (dimension != null && dimension.defaultWorldType == worldType) {
+				return id;
 			}
 		}
 		String dimension = worldType instanceof WorldTypeNether ? "nether" : worldType instanceof WorldTypeDrift ? "drift" : "overworld";
 		return RealmDimension.DEFAULT_DIMENSIONS.get(dimension);
-	}
-
-	private static Integer vanillaBaseOf(Dimension dimension) {
-		for (Dimension current = dimension; current != null; current = current.homeDim) {
-			if (RealmDimension.DEFAULT_DIMENSIONS.containsValue(current.id)) {
-				return current.id;
-			}
-		}
-		return null;
 	}
 
 	static WorldConfiguration createConfiguration(WorldServer parentWorld, long seed, Dimension dimension, String realmId, WorldType chosen) {

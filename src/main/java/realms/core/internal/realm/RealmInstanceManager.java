@@ -177,12 +177,6 @@ public final class RealmInstanceManager {
 		}
 	}
 
-	static void requireNotCopy(Realm realmInstance, String dimensionId, String action) {
-		if (realmInstance.isImplicitDimension(dimensionId)) {
-			throw new IllegalArgumentException(Lang.t("realmscore.error.dimension_is_copy", dimensionId, realmInstance.id, action));
-		}
-	}
-
 	private static void resetLoadedState() {
 		if (loadedServer != null) {
 			for (Realm realmInstance : List.copyOf(REALMS_BY_ID.values())) {

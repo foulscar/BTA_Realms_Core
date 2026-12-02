@@ -27,7 +27,7 @@ public final class RealmDimension {
 
 	public static String idFromStored(String saved) {
 		if (saved != null && saved.matches("\\d+")) {
-			String name = defaultIdFor(Integer.parseInt(saved));
+			String name = implicitIdFor(Integer.parseInt(saved));
 			if (name != null) {
 				return name;
 			}
@@ -103,19 +103,29 @@ public final class RealmDimension {
 		return names;
 	}
 
+	/** A base is any server dimension (vanilla or mod) that is not itself a realm dimension. */
 	public static int parseBase(String value) {
 		Integer id = DEFAULT_DIMENSIONS.get(value);
+		if (id == null) {
+			id = modDimensionId(value);
+		}
+		if (id == null) {
+			try {
+				int parsed = Integer.parseInt(value);
+				if (isBaseDimension(parsed)) {
+					id = parsed;
+				}
+			} catch (NumberFormatException ignored) {
+			}
+		}
 		if (id != null) {
 			return id;
 		}
-		try {
-			int parsed = Integer.parseInt(value);
-			if (defaultIdFor(parsed) != null) {
-				return parsed;
-			}
-		} catch (NumberFormatException ignored) {
-		}
-		throw new IllegalArgumentException(Lang.t("realmscore.error.base_must_be_one_of", String.join(", ", DEFAULT_DIMENSIONS.keySet())));
+		throw new IllegalArgumentException(Lang.t("realmscore.error.base_must_be_one_of", String.join(", ", defaultAndModIds())));
+	}
+
+	static boolean isBaseDimension(int dimensionId) {
+		return Dimension.getDimensionList().containsKey(dimensionId) && !RealmRegistry.isRealmDimension(dimensionId);
 	}
 
 	public static void validateDimensionId(String dimensionId) {

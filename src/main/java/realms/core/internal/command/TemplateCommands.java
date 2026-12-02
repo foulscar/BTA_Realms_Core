@@ -139,7 +139,7 @@ final class TemplateCommands {
 			source.sendMessage(Lang.t("realmscore.command.hint_base_default", base));
 		}
 		for (String worldType : RealmDimensions.worldTypeNames()) {
-			source.sendMessage(Lang.t("realmscore.command.hint_world_type", worldType, RealmDimension.defaultIdFor(RealmDimensions.baseOfWorldType(worldType))));
+			source.sendMessage(Lang.t("realmscore.command.hint_world_type", worldType, RealmDimension.implicitIdFor(RealmDimensions.baseOfWorldType(worldType))));
 		}
 	}
 
@@ -185,7 +185,7 @@ final class TemplateCommands {
 			RealmTemplateManager.requireTemplate(name);
 			int saved = 0;
 			for (RealmDimension dimension : realmInstance.getDimensions()) {
-				if (dimension.getWorld() == null || realmInstance.isImplicitDimension(dimension.id) || (name.equals(RealmTemplateManager.DEFAULT_TEMPLATE) && RealmDimension.DEFAULT_DIMENSIONS.containsKey(dimension.id))) {
+				if (dimension.getWorld() == null || (name.equals(RealmTemplateManager.DEFAULT_TEMPLATE) && RealmDimension.DEFAULT_DIMENSIONS.containsKey(dimension.id))) {
 					continue;
 				}
 				RealmTemplateManager.flushRealmChunks(dimension.getWorld());
