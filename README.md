@@ -4,11 +4,11 @@
 
 > 📖 **Read the documentation: <https://foulscar.github.io/BTA_Realms_Core/>**
 >
-> Source: [`docusaurus/docs`](docusaurus/docs) · [Installation](docusaurus/docs/server/installation.md) · [Quick start](docusaurus/docs/server/quick-start.md) · [Commands](docusaurus/docs/server/commands.md) · [Mod developer API](docusaurus/docs/api/overview.md)
+> [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation) · [Quick start](https://foulscar.github.io/BTA_Realms_Core/server/quick-start) · [Commands](https://foulscar.github.io/BTA_Realms_Core/server/commands) · [Mod developer API](https://foulscar.github.io/BTA_Realms_Core/api/overview)
 
 Realms! Core is a server-side Fabric mod for [Better than Adventure](https://www.betterthanadventure.net/) 8.0.1. It adds **realms**: named groups of dimensions that can be created, loaded, unloaded and deleted while the server is running. Clients are not modified; players connect with an unmodified BTA 8.0.1 client.
 
-It is also a **library with a public API**: other mods can create and manage realms, templates and dimensions through the `realms.core` package. See the [API overview](docusaurus/docs/api/overview.md).
+It is also a **library with a public API**: other mods can create and manage realms, templates and dimensions through the `realms.core` package. See the [API overview](https://foulscar.github.io/BTA_Realms_Core/api/overview).
 
 > **WIP!** Close to a release. Big things await!
 
@@ -32,7 +32,7 @@ Realms are a wrapper: BTA still generates, ticks, saves and networks the worlds.
 
 ## Install
 
-Copy `realmscore-<version>.jar` into the server's `mods/` directory and start the server. If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start. See [Installation](docusaurus/docs/server/installation.md).
+Copy `realmscore-<version>.jar` into the server's `mods/` directory and start the server. If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start. See [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation).
 
 ## Quick start
 
@@ -48,20 +48,20 @@ Run in game as an operator:
 /realms instance unload arena
 ```
 
-Run `/realms template save` before leaving the edit copy, or your edits are lost. `/realms help` lists every command. See [Quick start](docusaurus/docs/server/quick-start.md).
+Run `/realms template save` before leaving the edit copy, or your edits are lost. `/realms help` lists every command. See [Quick start](https://foulscar.github.io/BTA_Realms_Core/server/quick-start).
 
 ## For mod developers
 
-Add `"realmscore": "*"` to `depends` in your `fabric.mod.json` and compile against the jar. Only the `realms.core` package is API; everything under `realms.core.internal` can change at any time. See [Mod developers](docusaurus/docs/api/overview.md) and the [examples](docusaurus/docs/api/examples.md).
+Add `"realmscore": "*"` to `depends` in your `fabric.mod.json` and compile against the jar. Only the `realms.core` package is API; everything under `realms.core.internal` can change at any time. See [Mod developers](https://foulscar.github.io/BTA_Realms_Core/api/overview) and the [examples](https://foulscar.github.io/BTA_Realms_Core/api/examples).
 
 ## Documentation
 
 | I want to... | Read |
 | --- | --- |
-| Install the mod | [Installation](docusaurus/docs/server/installation.md) |
-| Try the commands | [Quick start](docusaurus/docs/server/quick-start.md) |
-| Understand realms, templates and dimensions | [Concepts](docusaurus/docs/server/concepts.md) |
-| Look up a command | [Commands](docusaurus/docs/server/commands.md) |
-| Configure flags, routing, settings | [Flags](docusaurus/docs/server/flags.md) · [Routing](docusaurus/docs/server/routing.md) · [Settings](docusaurus/docs/server/settings.md) |
-| Find where data is stored | [Disk layout](docusaurus/docs/server/disk-layout.md) |
-| Write a mod that uses realms | [Mod developers](docusaurus/docs/api/overview.md) |
+| Install the mod | [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation) |
+| Try the commands | [Quick start](https://foulscar.github.io/BTA_Realms_Core/server/quick-start) |
+| Understand realms, templates and dimensions | [Concepts](https://foulscar.github.io/BTA_Realms_Core/server/concepts) |
+| Look up a command | [Commands](https://foulscar.github.io/BTA_Realms_Core/server/commands) |
+| Configure flags, routing, settings | [Flags](https://foulscar.github.io/BTA_Realms_Core/server/flags) · [Routing](https://foulscar.github.io/BTA_Realms_Core/server/routing) · [Settings](https://foulscar.github.io/BTA_Realms_Core/server/settings) |
+| Find where data is stored | [Disk layout](https://foulscar.github.io/BTA_Realms_Core/server/disk-layout) |
+| Write a mod that uses realms | [Mod developers](https://foulscar.github.io/BTA_Realms_Core/api/overview) |
