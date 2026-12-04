@@ -8,6 +8,8 @@
 
 Realms! Core is a server-side Fabric mod for [Better than Adventure](https://www.betterthanadventure.net/) 8.0.1. It adds **realms**: named groups of dimensions that can be created, loaded, unloaded and deleted while the server is running. Clients are not modified; players connect with an unmodified BTA 8.0.1 client.
 
+It is also a **library with a public API**: other mods can create and manage realms, templates and dimensions through the `realms.core` package. See the [API overview](docusaurus/docs/api/overview.md).
+
 > **WIP!** Close to a release. Big things await!
 
 ## Features
@@ -18,6 +20,7 @@ Realms! Core is a server-side Fabric mod for [Better than Adventure](https://www
 - **Flags**: per-realm behaviour for shared player saves, unloading, loading at startup, respawn location and saved position.
 - **Routing**: send a nether or drift portal to another dimension, another realm, or a fixed position.
 - **Personal realms** (optional): one persistent realm per player, created on first use.
+- **Public API**: depend on the mod and manage realms from your own code (`Realm`, `Template`, `RealmDimension`, `Realms`).
 
 Realms are a wrapper: BTA still generates, ticks, saves and networks the worlds. Realms! Core groups, configures and routes them.
 
@@ -46,6 +49,10 @@ Run in game as an operator:
 ```
 
 Run `/realms template save` before leaving the edit copy, or your edits are lost. `/realms help` lists every command. See [Quick start](docusaurus/docs/server/quick-start.md).
+
+## For mod developers
+
+Add `"realmscore": "*"` to `depends` in your `fabric.mod.json` and compile against the jar. Only the `realms.core` package is API; everything under `realms.core.internal` can change at any time. See [Mod developers](docusaurus/docs/api/overview.md) and the [examples](docusaurus/docs/api/examples.md).
 
 ## Documentation
 
