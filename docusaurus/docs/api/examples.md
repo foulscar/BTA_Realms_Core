@@ -17,7 +17,7 @@ public static Realm startMatch(MinecraftServer server, Template arenaTemplate, L
 }
 ```
 
-A realm's dimensions are persistent only where the template marks them so. A template without persistent dimensions gives a scratch realm that is deleted after the last player leaves.
+A realm's dimensions are persistent only where the template marks them so. A template without persistent dimensions gives a temporary realm. With `unloadWhenIdle` on, as in this example, it is deleted after the last player leaves.
 
 ## A persistent resource world
 

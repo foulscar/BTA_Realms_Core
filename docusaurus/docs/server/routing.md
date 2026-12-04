@@ -6,7 +6,7 @@ sidebar_position: 4
 
 Routing decides where a portal (or a respawn) leads. Without routing, going through a nether portal in a realm leads to **that realm's** nether, and going back leads to its overworld, so every realm behaves like a complete world of its own.
 
-A **route** overrides this for one dimension of one realm. Routes belong to a realm or template and are stored with it.
+A **route** overrides this for one dimension of one realm. Routes belong to a realm or template and are stored with it. A temporary realm keeps its routes only in memory, so they are lost when it is removed.
 
 ## Setting a route
 
@@ -44,4 +44,4 @@ Respawns follow the same routes, except that a respawn that already lands in the
 
 ## Loading
 
-The destination loads automatically when a player is sent to it. A temporary destination that is not loaded cannot be reached; load it first with `/realms instance load`.
+Destinations load automatically when a player is sent to them. A dimension of the same realm that is not loaded yet is loaded on demand, and a `realm:` destination loads its persistent realm first. Only persistent realms can be route destinations.

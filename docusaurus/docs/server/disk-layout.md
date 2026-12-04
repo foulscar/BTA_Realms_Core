@@ -21,10 +21,10 @@ realms_PERSONAL/<player uuid>/           personal realms, same layout as a persi
 realms_TEMPLATES/<template>/
   template.dat                           template settings
   dimensions/<dim>/                      template terrain
-realms_TEMPORARY/<realm>/                scratch space, wiped on startup and unload
+realms_TEMPORARY/<realm>/                scratch space, deleted when the realm is discarded and wiped on startup
 ```
 
-Every loaded realm gets a `realms_TEMPORARY/<realm>/` folder, including realms with no persistent dimensions. On startup, any realm folder with no persistent dimension is deleted, along with its player saves.
+Every loaded realm gets a `realms_TEMPORARY/<realm>/` folder, including realms with no persistent dimensions. On startup the whole `realms_TEMPORARY/` folder is deleted, so nothing in it survives a restart.
 
 ## Backups
 

@@ -16,10 +16,10 @@ Realm realm = Realm.of(RealmId.of("arena"));
 | `static Realm create(MinecraftServer, RealmId, Template)` | Create a realm. Both ID and template may be `null`: no ID generates a name, no template uses `Template.DEFAULT`. |
 | `getId()` | The ID. |
 | `isLoaded()` | Whether any dimension is running. |
-| `getTemplate()` | The template it was made from. |
-| `getOriginDimension()` | Where players arrive. |
+| `getTemplate()` | The template it was made from, or `null` if the realm is not loaded. |
+| `getOriginDimension()` | Where players arrive, or `null` if the realm is not loaded. |
 | `getDimension(String)` | A dimension by name. |
-| `getDimensions()` | All dimensions. |
+| `getDimensions()` | Every dimension the realm can load, loaded or not. Empty if the realm is not loaded. |
 | `addDimension(server, id, baseDimensionId, worldType)` | Add a custom dimension. `baseDimensionId` is `0` overworld, `1` nether or `2` drift; `worldType` may be `null`. |
 | `setFlag(server, key, value)` | Set a flag or key, using the same keys and values as `/realms instance set`. |
 | `setUnloadWhenIdle(server, boolean)` | Shortcut for the `unloadWhenIdle` flag. |
@@ -41,7 +41,7 @@ if (!lobby.exists()) {
 | `static Template of(TemplateId)` | Handle for an ID. |
 | `static List<Template> list()` | All templates. |
 | `getId()`, `exists()` | Identity and existence. |
-| `create(Template source)` | Create the template, optionally as a copy of `source` (`null` for a fresh one). |
+| `create(Template source)` | Create the template, optionally as a copy of `source` (`null` for a fresh one). Unlike `/realms template create`, which waits for a first save, the template is published immediately. |
 | `setFlag(key, value)` | Set a flag or key. |
 | `addDimension(id, baseDimensionId, worldType)` | Add a custom dimension. |
 
@@ -74,6 +74,12 @@ Static lookups for working with BTA dimension IDs:
 | `isRealmDimension(int)` | Whether a runtime dimension ID belongs to a realm. |
 | `getRealm(int)` | The realm of a runtime dimension ID, or `null`. |
 | `getDimension(int)` | The `RealmDimension` of a runtime dimension ID, or `null`. |
+| `isPersonalDimension(int)` | Whether a runtime dimension ID belongs to a personal realm. |
+| `getDimensionName(int)` | The `realm:dimension` name of a runtime dimension ID, or `null` if unknown. Names stay the same between runs; runtime IDs can be reused. |
+| `getRuntimeDimensionId(String)` | The runtime ID of a `realm:dimension` name, or `-1` if it is malformed or the dimension is not loaded. |
+| `getDimensionDataDirectory(int)` | Where the dimension's chunks are written, as an `Optional<Path>`. Empty if the dimension is not persistent, so its data lasts only as long as it does. |
+| `getDimensionStorageDirectory(int)` | Where the dimension's own data goes: its data directory when saved, otherwise the realm's temporary folder. Empty for a non-realm ID. |
+| `getDimensionSourceDirectory(int)` | The template folder the dimension was created from, which unvisited chunks are read from. Empty if there is none. |
 | `sendPlayerToDimension(server, player, id, Vector3dc)` | Send a player to a dimension **without** routing. |
 
 ## IDs
