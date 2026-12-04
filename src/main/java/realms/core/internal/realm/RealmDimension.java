@@ -103,6 +103,12 @@ public final class RealmDimension {
 		return names;
 	}
 
+	public static List<Integer> defaultAndModDimensionIds() {
+		List<Integer> ids = new ArrayList<>(DEFAULT_DIMENSIONS.values());
+		ids.addAll(modDimensions().values());
+		return ids;
+	}
+
 	/** A base is any server dimension (vanilla or mod) that is not itself a realm dimension. */
 	public static int parseBase(String value) {
 		Integer id = DEFAULT_DIMENSIONS.get(value);

@@ -21,6 +21,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.WorldServer;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +30,7 @@ import static realms.core.internal.realm.RealmInstanceManager.usesFreshWorld;
 import static realms.core.internal.realm.RealmRestore.dimensionEntry;
 import static realms.core.internal.realm.RealmRegistry.DIMENSIONS_BY_ID;
 import static realms.core.internal.realm.RealmRegistry.REALMS_BY_ID;
+import static realms.core.internal.realm.RealmRegistry.createTemporaryDirectory;
 import static realms.core.internal.realm.RealmRegistry.clearRealmRegistry;
 import static realms.core.internal.realm.RealmRegistry.generateRealmId;
 import static realms.core.internal.realm.RealmRegistry.getPersistentWorldDirectory;
@@ -39,6 +41,7 @@ import static realms.core.internal.realm.RealmRegistry.setRealmDimension;
 import static realms.core.internal.realm.RealmRegistry.setRealmProperty;
 import static realms.core.internal.realm.RealmRegistry.validateRealmId;
 import static realms.core.internal.storage.MetadataTags.PERSISTENT_PREFIX;
+import static realms.core.internal.route.RealmRoutes.renameRouteTarget;
 import static realms.core.internal.route.RealmRoutes.saveRoutes;
 import static realms.core.internal.realm.RealmDimensions.allocateRuntimeId;
 import static realms.core.internal.realm.RealmDimensions.createConfiguration;
@@ -106,7 +109,10 @@ public final class RealmCreation {
 			throw new IllegalArgumentException(Lang.t("realmscore.error.realm_name_reserved_prefix", RESERVED_PREFIX));
 		}
 
-		Map<Integer, RouteTarget> routes = template.routes();
+		Map<Integer, RouteTarget> routes = new HashMap<>();
+		for (Map.Entry<Integer, RouteTarget> route : template.routes().entrySet()) {
+			routes.put(route.getKey(), renameRouteTarget(route.getValue(), realmTemplateId, name));
+		}
 		Realm realmInstance = new Realm(name, realmTemplateId, origin, sharePlayerSaves, templateEdit, routes);
 		if (!realmInstance.isBase()) {
 			realmInstance.setSeed(ThreadLocalRandom.current().nextLong());
@@ -124,6 +130,7 @@ public final class RealmCreation {
 		template.dimensionWorldTypes().forEach(realmInstance::setDimensionWorldType);
 		realmInstance.getPersistentDimensions().addAll(persistentDimensions);
 		boolean persistent = realmInstance.isPersistent();
+		createTemporaryDirectory(name);
 		REALMS_BY_ID.put(name, realmInstance);
 
 		try {

@@ -24,6 +24,8 @@ realms_TEMPLATES/<template>/
 realms_TEMPORARY/<realm>/                scratch space, wiped on startup and unload
 ```
 
+Every loaded realm gets a `realms_TEMPORARY/<realm>/` folder, including realms with no persistent dimensions. On startup, any realm folder with no persistent dimension is deleted, along with its player saves.
+
 ## Backups
 
 Back up `realms_PERSISTENT`, `realms_PERSONAL`, `realms_TEMPLATES` and `config/realmscore.properties`. `realms_TEMPORARY` can be ignored.

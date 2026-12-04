@@ -4,6 +4,7 @@ import static realms.core.internal.realm.RealmReset.resetTemplateDimension;
 import realms.core.internal.realm.Realm;
 import realms.core.internal.realm.RealmDimension;
 import realms.core.internal.realm.RealmDimensions;
+import realms.core.internal.realm.RealmFlags;
 import realms.core.internal.realm.RealmTarget;
 import realms.core.internal.template.RealmTemplate;
 import realms.core.internal.template.RealmTemplateManager;
@@ -163,8 +164,9 @@ final class TemplateCommands {
 				return 0;
 			}
 			Realm realmInstance = createRealm(server, null, name, true, parsed.dimension());
-			sendPlayerToRealm(server, player, realmInstance.id, null);
+			sendPlayerToRealm(server, player, realmInstance.id);
 			source.sendMessage(Lang.t("realmscore.command.editing_template", target));
+			source.sendMessage(Lang.t("realmscore.command.editing_template_temporary"));
 			return 1;
 		});
 	}
@@ -195,6 +197,7 @@ final class TemplateCommands {
 					name);
 				RealmTemplateManager.saveWorldspawn(name, dimension.id, dimension.getWorld().getSpawnPoint());
 			}
+			RealmTemplateManager.publishTemplate(name);
 			source.sendMessage(Lang.t("realmscore.command.saved_chunks", saved, name));
 			return saved;
 		});
@@ -204,6 +207,7 @@ final class TemplateCommands {
 		return run(source, () -> {
 			String name = requireWholeRealm(target);
 			RealmTemplateManager.setMetadata(name, key, value);
+			RealmFlags.mirrorTemplateEdit(name, key, value);
 			source.sendMessage(Lang.t("realmscore.command.set_template", key, value, name));
 			return 1;
 		});

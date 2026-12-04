@@ -4,7 +4,9 @@ import realms.core.internal.realm.Realm;
 import realms.core.internal.storage.RealmPlayerSaves.SavedLocation;
 import org.joml.Vector3dc;
 import net.minecraft.core.world.pos.TilePos;
+import static realms.core.internal.realm.RealmRegistry.getClientDimensionId;
 import static realms.core.internal.realm.RealmRegistry.isRealmDimension;
+import static realms.core.internal.route.RealmRoutes.TRANSFER_BYPASS_PORTAL;
 import static realms.core.internal.route.RealmRoutes.TRANSFER_COORDINATES;
 import static realms.core.internal.route.RealmRoutes.realmOfDimension;
 import static realms.core.internal.route.RealmRoutes.resolveLocalDimension;
@@ -13,14 +15,22 @@ import realms.core.internal.util.Lang;
 import net.minecraft.core.block.Blocks;
 import net.minecraft.core.block.material.Material;
 import net.minecraft.core.block.material.Materials;
-import net.minecraft.core.entity.player.Player;
 import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.player.inventory.container.ContainerInventory;
+import net.minecraft.core.player.inventory.menu.MenuAbstract;
+import net.minecraft.core.player.inventory.slot.Slot;
+import net.minecraft.core.net.packet.Packet;
+import net.minecraft.core.net.packet.PacketContainerSetContent;
+import net.minecraft.core.net.packet.PacketContainerSetSlot;
 import net.minecraft.core.net.packet.PacketMovePlayer;
 import net.minecraft.core.world.chunk.Chunk;
 import net.minecraft.server.entity.player.PlayerServer;
 import net.minecraft.server.player.PlayerManager;
 import net.minecraft.server.world.WorldServer;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,15 +44,17 @@ public final class PlayerLanding {
 	}
 
 	private static final int LANDING_HOLD_TICKS = 1200;
+	private static final double RESTING_TOLERANCE = 0.01;
 	private static final double LANDING_REPORT_RADIUS = 0.5;
 	private static final Map<PlayerServer, LandingHold> LANDING_HOLDS = new WeakHashMap<>();
-	private static final int HEAD_SLOT = 0;
-	private static final Map<PlayerServer, HeldHead> HELD_HEADS = new WeakHashMap<>();
+	// Head armor index; its inventory-container index is MAIN_INVENTORY_SIZE + HEAD_ARMOR.
+	private static final int HEAD_ARMOR = 0;
+	private static final int HEAD_SLOT = ContainerInventory.MAIN_INVENTORY_SIZE + HEAD_ARMOR;
+	private static final Set<PlayerServer> LOADING_PUMPKINS = Collections.newSetFromMap(new WeakHashMap<>());
+	// Sent on the next tick so it follows command feedback (e.g. "Teleported yourself...") sent during the current tick.
+	private static final Set<PlayerServer> PENDING_LOADING_MESSAGES = Collections.newSetFromMap(new WeakHashMap<>());
 
-	private record HeldHead(ItemStack original, ItemStack pumpkin) {
-	}
-
-	private record LandingHold(int dimensionId, double x, double y, double z, float yaw, float pitch, int ticks, boolean standing) {
+	private record LandingHold(int dimensionId, double x, double y, double z, float yaw, float pitch, int ticks, boolean inPlace, boolean standing) {
 	}
 
 	static void snapToGround(PlayerServer player) {
@@ -81,16 +93,31 @@ public final class PlayerLanding {
 		}
 	}
 
+	/** The landing hold and loading pumpkin only apply when the client's base dimension ID stays the same. */
+	public static boolean sameBaseDimension(int fromDimension, int toDimension) {
+		return getClientDimensionId(fromDimension) == getClientDimensionId(toDimension);
+	}
+
 	public static void holdUntilChunksSent(PlayerServer player) {
+		holdUntilChunksSent(player, false);
+	}
+
+	/**
+	 * Explicit coordinates are never moved to the ground. They are held only when they already rest on solid ground,
+	 * because a hold on mid-air coordinates would never see the client stand and would freeze the player.
+	 */
+	public static void holdUntilChunksSent(PlayerServer player, boolean explicit) {
 		Double restingY = restingY(player);
-		if (restingY == null) {
+		if (restingY == null || (explicit && Math.abs(restingY - player.y) > RESTING_TOLERANCE)) {
 			releaseHold(player);
 			return;
 		}
 
-		player.setPos(player.x, restingY, player.z);
+		double y = explicit ? player.y : restingY;
+		player.setPos(player.x, y, player.z);
+		PENDING_LOADING_MESSAGES.add(player);
 		placeLoadingPumpkin(player);
-		LANDING_HOLDS.put(player, new LandingHold(player.dimension, player.x, restingY, player.z, player.yRot, player.xRot, 0, false));
+		LANDING_HOLDS.put(player, new LandingHold(player.dimension, player.x, y, player.z, player.yRot, player.xRot, 0, false, false));
 	}
 
 	public static void releaseHold(PlayerServer player) {
@@ -98,43 +125,58 @@ public final class PlayerLanding {
 		restoreHead(player);
 	}
 
+	/** Shows a loading pumpkin on the client only; the server's head slot keeps the real item. */
 	public static void placeLoadingPumpkin(PlayerServer player) {
-		restoreHead(player);
-		ItemStack original = player.inventory.armorInventory[HEAD_SLOT];
-		ItemStack pumpkin = new ItemStack(Blocks.PUMPKIN_CARVED_IDLE);
-		pumpkin.setCustomName(Lang.t("realmscore.item.loading_pumpkin"));
-		player.inventory.armorInventory[HEAD_SLOT] = pumpkin;
-		HELD_HEADS.put(player, new HeldHead(original, pumpkin));
-		player.inventoryMenu.broadcastChanges();
+		sendHeadToClient(player, loadingPumpkin());
+		LOADING_PUMPKINS.add(player);
 	}
 
-	public static void carryHeldHead(PlayerServer from, PlayerServer to) {
-		HeldHead held = HELD_HEADS.remove(from);
-		if (held != null) {
-			HELD_HEADS.put(to, held);
+	private static ItemStack loadingPumpkin() {
+		ItemStack pumpkin = new ItemStack(Blocks.PUMPKIN_CARVED_IDLE);
+		pumpkin.setCustomName(Lang.t("realmscore.item.loading_pumpkin") + "\n" + Lang.t("realmscore.item.loading_pumpkin.lore"));
+		return pumpkin;
+	}
+
+	/**
+	 * Replaces the head slot with the loading pumpkin in any outgoing inventory update while the player is held,
+	 * so client-requested syncs never reveal the real head item.
+	 */
+	public static Packet maskHeadForLoading(PlayerServer player, Packet packet) {
+		if (player == null || !LOADING_PUMPKINS.contains(player)) {
+			return packet;
+		}
+		MenuAbstract menu = player.inventoryMenu;
+		Slot head = menu.getSlotFor(player.inventory, HEAD_SLOT);
+		if (head == null) {
+			return packet;
+		}
+		if (packet instanceof PacketContainerSetSlot set && set.windowId == menu.containerId && set.itemSlot == head.index) {
+			return new PacketContainerSetSlot(set.windowId, set.stateId, set.itemSlot, loadingPumpkin());
+		}
+		if (packet instanceof PacketContainerSetContent content && content.windowId == menu.containerId && head.index < content.stackList.length) {
+			ItemStack[] stacks = content.stackList.clone();
+			stacks[head.index] = loadingPumpkin();
+			return new PacketContainerSetContent(content.windowId, content.stateId, Arrays.asList(stacks), content.carriedItem);
+		}
+		return packet;
+	}
+
+	public static void carryLoadingPumpkin(PlayerServer from, PlayerServer to) {
+		if (LOADING_PUMPKINS.remove(from)) {
+			LOADING_PUMPKINS.add(to);
 		}
 	}
 
 	private static void restoreHead(PlayerServer player) {
-		HeldHead held = HELD_HEADS.remove(player);
-		if (held != null && player.inventory.armorInventory[HEAD_SLOT] == held.pumpkin()) {
-			player.inventory.armorInventory[HEAD_SLOT] = held.original();
+		if (LOADING_PUMPKINS.remove(player)) {
+			sendHeadToClient(player, player.inventory.armorInventory[HEAD_ARMOR]);
 		}
 	}
 
-	public static void saveWithOwnHead(Player player, Runnable save) {
-		HeldHead held = player instanceof PlayerServer server ? HELD_HEADS.get(server) : null;
-		if (held == null || player.inventory.armorInventory[HEAD_SLOT] != held.pumpkin()) {
-			save.run();
-			return;
-		}
-		player.inventory.armorInventory[HEAD_SLOT] = held.original();
-		try {
-			save.run();
-		} finally {
-			if (player.inventory.armorInventory[HEAD_SLOT] == held.original()) {
-				player.inventory.armorInventory[HEAD_SLOT] = held.pumpkin();
-			}
+	private static void sendHeadToClient(PlayerServer player, ItemStack stack) {
+		Slot slot = player.inventoryMenu.getSlotFor(player.inventory, HEAD_SLOT);
+		if (slot != null) {
+			player.updateInventorySlot(player.inventoryMenu, slot.index, stack);
 		}
 	}
 
@@ -164,15 +206,23 @@ public final class PlayerLanding {
 			return;
 		}
 
-		boolean atHold = packet.hasPosition
-			? Math.abs(packet.x - hold.x()) <= LANDING_REPORT_RADIUS
-				&& Math.abs(packet.y - hold.y()) <= LANDING_REPORT_RADIUS
-				&& Math.abs(packet.z - hold.z()) <= LANDING_REPORT_RADIUS
-			: hold.standing();
-		LANDING_HOLDS.put(player, new LandingHold(hold.dimensionId(), hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch(), hold.ticks(), atHold && packet.onGround));
+		// Position packets report where the client is. Idle packets carry no position, so they keep the last reported place.
+		// The client echoes each server correction back with the server's onGround (false), so echoes never clear standing.
+		boolean inPlace = packet.hasPosition ? isNearHold(hold, packet.x, packet.y, packet.z) : hold.inPlace();
+		boolean standing = hold.standing() || (inPlace && packet.onGround);
+		LANDING_HOLDS.put(player, new LandingHold(hold.dimensionId(), hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch(), hold.ticks(), inPlace, standing));
+	}
+
+	private static boolean isNearHold(LandingHold hold, double x, double y, double z) {
+		return Math.abs(x - hold.x()) <= LANDING_REPORT_RADIUS
+			&& Math.abs(y - hold.y()) <= LANDING_REPORT_RADIUS
+			&& Math.abs(z - hold.z()) <= LANDING_REPORT_RADIUS;
 	}
 
 	public static void tickLandingHold(PlayerServer player) {
+		if (PENDING_LOADING_MESSAGES.remove(player)) {
+			player.sendMessage(Lang.t("realmscore.route.loading_dimension"));
+		}
 		LandingHold hold = LANDING_HOLDS.get(player);
 		if (hold == null) {
 			return;
@@ -187,7 +237,7 @@ public final class PlayerLanding {
 		}
 		if (hold.ticks() >= LANDING_HOLD_TICKS) {
 			releaseHold(player);
-			LOGGER.warn(Lang.t("realmscore.log.landing_hold_released", player.username, hold.x(), hold.y(), hold.z(), LANDING_HOLD_TICKS));
+			LOGGER.warn(Lang.t("realmscore.log.landing_hold_released", player.username, hold.x(), hold.y(), hold.z(), LANDING_HOLD_TICKS)); 
 			return;
 		}
 		player.absMoveTo(hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch());
@@ -196,7 +246,7 @@ public final class PlayerLanding {
 		player.zd = 0.0;
 		player.fallDistance = 0.0F;
 		player.playerNetServerHandler.sendPacket(new PacketMovePlayer.PosRot(hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch(), false));
-		LANDING_HOLDS.put(player, new LandingHold(hold.dimensionId(), hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch(), hold.ticks() + 1, hold.standing()));
+		LANDING_HOLDS.put(player, new LandingHold(hold.dimensionId(), hold.x(), hold.y(), hold.z(), hold.yaw(), hold.pitch(), hold.ticks() + 1, hold.inPlace(), hold.standing()));
 	}
 
 	static void liftOutOfBlocks(PlayerServer player) {
@@ -210,12 +260,16 @@ public final class PlayerLanding {
 		}
 	}
 
-	public static void applyTransferCoordinates(PlayerServer player, int sourceDimensionId, boolean generatePortal) {
+	/** Applies route/saved/worldspawn placement. Returns true only when explicit route coordinates were applied. */
+	public static boolean applyTransferCoordinates(PlayerServer player, int sourceDimensionId, boolean generatePortal) {
 		Vector3dc coordinates = TRANSFER_COORDINATES.get();
 		TRANSFER_COORDINATES.remove();
+		// connectPortal=false routes build no portal, so they use the realm's saved location before the worldspawn.
+		boolean bypassPortal = Boolean.TRUE.equals(TRANSFER_BYPASS_PORTAL.get());
+		TRANSFER_BYPASS_PORTAL.remove();
 		SavedLocation saved = takeSavedLocation();
 		boolean explicit = coordinates != null;
-		if (coordinates == null && saved != null && !generatePortal) {
+		if (coordinates == null && saved != null && (!generatePortal || bypassPortal)) {
 			coordinates = saved.in(player.dimension);
 		}
 		if (coordinates != null) {
@@ -225,13 +279,13 @@ public final class PlayerLanding {
 				snapToGround(player);
 			}
 			centerChunkQueue(player);
-			return;
+			return explicit;
 		}
-		if (generatePortal || sourceDimensionId == player.dimension) {
-			return;
+		if ((generatePortal && !bypassPortal) || sourceDimensionId == player.dimension) {
+			return false;
 		}
 		if (realmOfDimension(sourceDimensionId) == null && realmOfDimension(player.dimension) == null) {
-			return;
+			return false;
 		}
 		WorldServer world = loadedServer.getDimensionWorld(player.dimension);
 		TilePos spawn = world.getSpawnPoint();
@@ -240,6 +294,7 @@ public final class PlayerLanding {
 		player.teleport(spawn.x + 0.5, groundY + player.heightOffset, spawn.z + 0.5, player.yRot, player.xRot);
 		liftOutOfBlocks(player);
 		centerChunkQueue(player);
+		return false;
 	}
 
 	public static int spawnDimensionFor(int dimensionId) {

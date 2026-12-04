@@ -26,14 +26,65 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static realms.core.internal.realm.PersonalRealms.isPersonalRealm;
 import static realms.core.internal.realm.RealmRegistry.DIMENSIONS_BY_ID;
 import static realms.core.internal.realm.RealmRegistry.getDimensionDirectory;
 import static realms.core.internal.template.RealmTemplateManager.getRealmTemplateWorldDirectory;
 
 public final class RealmDimensions {
 	public static final WorldType DEFAULT_WORLD_TYPE = WorldTypes.OVERWORLD_EXTENDED;
-
 	private RealmDimensions() {
+	}
+
+	/**
+	 * The directory the chunks of a runtime dimension are written to, or null if it is not a realm dimension or its
+	 * chunks are not written to disk.
+	 */
+	public static Path getWriteDirectory(int runtimeDimensionId) {
+		RealmDimension dimension = DIMENSIONS_BY_ID.get(runtimeDimensionId);
+		if (dimension == null) {
+			return null;
+		}
+		Realm realmInstance = dimension.realm;
+		if (dimension.isPersistent()) {
+			return realmInstance.persistentDimensionDirectory(dimension.id);
+		}
+		if (realmInstance.templateEdit) {
+			return realmInstance.editChunkDirectory(dimension.id);
+		}
+		return null;
+	}
+
+	/**
+	 * The directory a realm dimension's own data is stored in: its write directory, or the realm's temporary dimension
+	 * folder when its chunks are not saved. Null if the runtime dimension is not a realm dimension.
+	 */
+	public static Path getStorageDirectory(int runtimeDimensionId) {
+		RealmDimension dimension = DIMENSIONS_BY_ID.get(runtimeDimensionId);
+		if (dimension == null) {
+			return null;
+		}
+		Path writeDirectory = getWriteDirectory(runtimeDimensionId);
+		return writeDirectory != null ? writeDirectory : dimension.realm.editChunkDirectory(dimension.id);
+	}
+
+	/**
+	 * The folder of the template dimension a realm dimension was created from, which its chunks fall back to. Null if the
+	 * runtime dimension is not a realm dimension or the template has no folder for it.
+	 */
+	public static Path getSourceDirectory(int runtimeDimensionId) {
+		RealmDimension dimension = DIMENSIONS_BY_ID.get(runtimeDimensionId);
+		if (dimension == null) {
+			return null;
+		}
+		RealmTarget source = dimension.realm.getDimensionSource(dimension.id);
+		Path templateRoot = getRealmTemplateWorldDirectory(source.realm());
+		return templateRoot == null ? null : getDimensionDirectory(templateRoot, source.dimension());
+	}
+
+	public static boolean isPersonal(int runtimeDimensionId) {
+		RealmDimension dimension = DIMENSIONS_BY_ID.get(runtimeDimensionId);
+		return dimension != null && isPersonalRealm(dimension.realm.id);
 	}
 
 	public static ChunkLoader createChunkLoader(int runtimeDimensionId) {
@@ -43,13 +94,7 @@ public final class RealmDimensions {
 		}
 		Realm realmInstance = dimension.realm;
 		try {
-			Path persistentDimension = realmInstance.persistentDimensionDirectory(dimension.id);
-			Path writeDirectory = null;
-			if (dimension.isPersistent()) {
-				writeDirectory = persistentDimension;
-			} else if (realmInstance.templateEdit) {
-				writeDirectory = realmInstance.editChunkDirectory(dimension.id);
-			}
+			Path writeDirectory = getWriteDirectory(runtimeDimensionId);
 			List<Path> fallbackDirectories = new ArrayList<>();
 			RealmTarget source = realmInstance.getDimensionSource(dimension.id);
 			Path realmTemplateRoot = getRealmTemplateWorldDirectory(source.realm());

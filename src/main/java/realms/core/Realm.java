@@ -3,7 +3,6 @@ package realms.core;
 import realms.core.internal.realm.RealmCreation;
 import realms.core.internal.realm.RealmFlags;
 import static realms.core.internal.realm.RealmFlags.setUnloadWhenIdle;
-import net.minecraft.core.util.helper.DyeColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.player.PlayerServer;
 import org.jetbrains.annotations.NotNull;
@@ -94,31 +93,40 @@ public final class Realm {
 	}
 
 	/** Sends the player to the realm's origin dimension. */
-	public void sendPlayer(@NotNull MinecraftServer server, @NotNull PlayerServer player, @NotNull DyeColor portalColor) {
-		RealmTransfer.sendPlayerToRealm(server, player, id.value(), null, portalColor, null);
+	public void sendPlayer(@NotNull MinecraftServer server, @NotNull PlayerServer player) {
+		RealmTransfer.sendPlayerToRealm(server, player, id.value());
 	}
 
-	/** Routes a BTA dimension of the realm to another BTA dimension. A null position keeps the player's own. */
+	/** Routes a BTA dimension of the realm to a local dimension by its BTA ID. A null position keeps the player's own. */
 	public void routeToBtaDimension(int requestedDimensionId, int destinationDimensionId, @Nullable Vector3dc position) throws IOException {
-		RealmRoutes.setRoute(id.value(), requestedDimensionId, RouteTarget.dimension(destinationDimensionId, Vectors.copyOf(position)));
+		RealmFlags.requireNotTemplateEdit(id.value());
+		String destinationId = realms.core.internal.realm.RealmDimension.implicitIdFor(destinationDimensionId);
+		if (destinationId == null) {
+			throw new IllegalArgumentException("No dimension has BTA id " + destinationDimensionId);
+		}
+		RealmRoutes.setRoute(id.value(), requestedDimensionId, RouteTarget.local(destinationId, Vectors.copyOf(position)));
 	}
 
 	/** Routes a BTA dimension of the realm to a dimension of the same realm. */
 	public void routeToLocal(int requestedDimensionId, @NotNull RealmDimension destination, @Nullable Vector3dc position) throws IOException {
+		RealmFlags.requireNotTemplateEdit(id.value());
 		RealmRoutes.setRoute(id.value(), requestedDimensionId, RouteTarget.local(destination.getId(), Vectors.copyOf(position)));
 	}
 
 	/** Routes a BTA dimension of the realm to a dimension of any realm. */
 	public void routeTo(int requestedDimensionId, @NotNull RealmDimension destination, @Nullable Vector3dc position) throws IOException {
+		RealmFlags.requireNotTemplateEdit(id.value());
 		RealmRoutes.setRoute(id.value(), requestedDimensionId, RouteTarget.realm(destination.getRealm().getId().value(), destination.getId(), Vectors.copyOf(position)));
 	}
 
 	/** Routes a BTA dimension of the realm to the origin dimension of another realm. */
 	public void routeTo(int requestedDimensionId, @NotNull Realm destination, @Nullable Vector3dc position) throws IOException {
+		RealmFlags.requireNotTemplateEdit(id.value());
 		RealmRoutes.setRoute(id.value(), requestedDimensionId, RouteTarget.realm(destination.id.value(), null, Vectors.copyOf(position)));
 	}
 
 	public void clearRoute(int requestedDimensionId) throws IOException {
+		RealmFlags.requireNotTemplateEdit(id.value());
 		RealmRoutes.clearRoute(id.value(), requestedDimensionId);
 	}
 

@@ -31,6 +31,8 @@ import static realms.core.internal.realm.RealmRegistry.registry;
 import static realms.core.internal.realm.RealmRegistry.saveRegistry;
 import static realms.core.internal.realm.RealmRegistry.validateRealmId;
 import static realms.core.internal.storage.RealmPlayerSaves.playerSaveIndex;
+import static realms.core.internal.storage.RealmPlayerSaves.savePlayerSaveIndex;
+import static realms.core.internal.storage.MetadataTags.PERSISTENT_PREFIX;
 import static realms.core.internal.storage.RealmLevelData.WORLD_LEVEL_DATA;
 import static realms.core.internal.storage.RealmLevelData.WORLD_LEVEL_STORAGES;
 import static realms.core.internal.realm.RealmDimensions.unregisterDimension;
@@ -151,6 +153,10 @@ public final class RealmInstanceManager {
 				SKIPPED_WORLD_DIRECTORIES.add(worldDirectory);
 				continue;
 			}
+			if (!Realm.BASE_REALM_ID.equals(realmId) && !hasPersistentDimension(worldMetadata)) {
+				deleteTemporaryWorld(worldDirectory, realmId);
+				continue;
+			}
 			for (String key : MetadataTags.keys(worldMetadata)) {
 				if (!key.equals(REALM_ID_KEY) && !key.equals(REALM_TYPE_KEY)) {
 					MetadataTags.copy(registry, realmKey(realmId, key), worldMetadata, key);
@@ -174,6 +180,28 @@ public final class RealmInstanceManager {
 		}
 		if (realmInstance.isServerDimension(dimensionId)) {
 			throw new IllegalArgumentException(Lang.t("realmscore.error.server_dimensions_not_realm"));
+		}
+	}
+
+	private static boolean hasPersistentDimension(CompoundTag metadata) {
+		for (String key : MetadataTags.keys(metadata)) {
+			if (key.startsWith(PERSISTENT_PREFIX) && Boolean.parseBoolean(MetadataTags.get(metadata, key))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static void deleteTemporaryWorld(Path worldDirectory, String realmId) {
+		try {
+			deleteRecursively(worldDirectory);
+		} catch (IOException exception) {
+			LOGGER.warn(Lang.t("realmscore.log.temp_delete_failed", realmId), exception);
+			SKIPPED_WORLD_DIRECTORIES.add(worldDirectory);
+			return;
+		}
+		if (playerSaveIndex.values().removeIf(realmId::equals)) {
+			savePlayerSaveIndex();
 		}
 	}
 

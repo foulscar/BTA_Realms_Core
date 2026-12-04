@@ -8,7 +8,7 @@ sidebar_position: 3
 
 | Method | Destination |
 | --- | --- |
-| `routeToBtaDimension(requested, destinationId, position)` | A literal BTA dimension ID. |
+| `routeToBtaDimension(requested, destinationId, position)` | A local dimension, by its BTA dimension ID. Throws if no dimension has that ID. |
 | `routeToLocal(requested, dimension, position)` | A dimension of the same realm. |
 | `routeTo(requested, RealmDimension, position)` | A dimension of any realm. |
 | `routeTo(requested, Realm, position)` | A realm's origin dimension. |

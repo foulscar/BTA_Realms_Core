@@ -18,7 +18,7 @@ A template stores the terrain and settings that new realms are copied from. Real
 
 `<base>` is `overworld`, `nether` or `drift` (or `0`, `1`, `2`), or a world type, which is based on the overworld, nether or drift according to its class.
 
-Editing happens in a temporary realm called `<name>_edit`. It unloads when idle and its scratch files are deleted, so **unsaved edits are lost**. Run `/realms template save` first.
+Editing happens in a temporary realm called `<name>_edit`. It unloads when idle and its scratch files are deleted, so **unsaved edits are lost**. Run `/realms template save` first. A new template's folder is only written to disk on that first save; if you leave without saving, the template is dropped.
 
 ## Inspect and change
 

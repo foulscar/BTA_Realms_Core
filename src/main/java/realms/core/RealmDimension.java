@@ -1,6 +1,5 @@
 package realms.core;
 
-import net.minecraft.core.util.helper.DyeColor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.player.PlayerServer;
 import net.minecraft.server.world.WorldServer;
@@ -81,8 +80,8 @@ public final class RealmDimension {
 	}
 
 	/** Sends the player here. A null position keeps the player's own. */
-	public void sendPlayer(@NotNull MinecraftServer server, @NotNull PlayerServer player, @NotNull DyeColor portalColor, @Nullable Vector3dc position) {
-		RealmTransfer.sendPlayerToRealm(server, player, realm.getId().value(), id, portalColor, Vectors.copyOf(position));
+	public void sendPlayer(@NotNull MinecraftServer server, @NotNull PlayerServer player, @Nullable Vector3dc position) {
+		RealmTransfer.sendPlayerToRealm(server, player, realm.getId().value(), id, Vectors.copyOf(position));
 	}
 
 	@Override

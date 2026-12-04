@@ -42,6 +42,7 @@ public final class Template {
 	/** Creates this template as a copy of the source; a null source copies {@link #DEFAULT}. */
 	public void create(@Nullable Template source) throws IOException {
 		RealmTemplateManager.createTemplate(id.value(), (source == null ? DEFAULT : source).id.value());
+		RealmTemplateManager.publishTemplate(id.value());
 	}
 
 	/** Edits a template flag, as {@code /realms template set} does. */

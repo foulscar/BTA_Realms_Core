@@ -1,6 +1,7 @@
 package realms.core.internal.template;
 
 import realms.core.internal.storage.RealmFlag;
+import static realms.core.internal.realm.RealmRegistry.deleteRecursively;
 import static realms.core.internal.realm.RealmRegistry.paths;
 import realms.core.internal.storage.MetadataTags;
 import realms.core.internal.realm.RealmDimension;
@@ -21,6 +22,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
@@ -36,9 +39,11 @@ public final class RealmTemplateManager {
 	static final String TEMPLATE_METADATA_FILE = "template.dat";
 	public static final String DEFAULT_TEMPLATE = "DEFAULT";
 	static final String ORIGIN_KEY = "origin";
-	public static final String ROUTE_NONE = "none";
 	public static final String FLAG_KEYS = String.join(", ", RealmFlag.KEYS) + ", origin or persistent.<dimension>";
 	private static final java.util.regex.Pattern REGION_FILE = java.util.regex.Pattern.compile("r\\.(-?\\d+)\\.(-?\\d+)\\.mcr");
+	private static final String PENDING_DIRECTORY = "pending_templates";
+	/** Templates created but not yet saved; their working copy lives in temporary space, not in the templates folder. */
+	private static final Set<String> PENDING_TEMPLATES = ConcurrentHashMap.newKeySet();
 
 	private RealmTemplateManager() {
 	}
@@ -47,7 +52,7 @@ public final class RealmTemplateManager {
 		if (realmTemplateId.equals(DEFAULT_TEMPLATE)) {
 			return true;
 		}
-		if (!Files.isDirectory(paths.templates().resolve(realmTemplateId))) {
+		if (!Files.isDirectory(getRealmTemplateWorldDirectory(realmTemplateId))) {
 			return false;
 		}
 		try {
@@ -83,28 +88,71 @@ public final class RealmTemplateManager {
 		if (templateId.equals(DEFAULT_TEMPLATE)) {
 			throw new IOException(Lang.t("realmscore.template.default_exists"));
 		}
-		Path target = paths.templates().resolve(templateId);
-		if (Files.exists(target)) {
+		if (PENDING_TEMPLATES.contains(templateId) || Files.exists(paths.templates().resolve(templateId))) {
 			throw new IOException(Lang.t("realmscore.template.already_exists", templateId));
 		}
-		if (sourceId == null) {
-			RealmLevelData.createFreshWorld(target);
-			writeMetadata(target, defaultMetadata());
+		if (sourceId != null) {
+			requireTemplate(sourceId);
+			RealmTemplate.load(sourceId);
+		}
+		Path target = pendingDirectory(templateId);
+		deleteRecursively(target);
+		Files.createDirectories(target.getParent());
+		PENDING_TEMPLATES.add(templateId);
+		try {
+			if (sourceId == null) {
+				RealmLevelData.createFreshWorld(target);
+				writeMetadata(target, defaultMetadata());
+				return;
+			}
+			copyTree(getRealmTemplateWorldDirectory(sourceId), target);
+			if (!Files.exists(target.resolve(TEMPLATE_METADATA_FILE))) {
+				writeMetadata(target, defaultMetadata());
+			}
+			reseedCopy(templateId);
+		} catch (IOException | RuntimeException exception) {
+			try {
+				discardPendingTemplate(templateId);
+			} catch (IOException cleanup) {
+				exception.addSuppressed(cleanup);
+			}
+			throw exception;
+		}
+	}
+
+	private static Path pendingDirectory(String realmTemplateId) {
+		return paths.temporary().resolve(PENDING_DIRECTORY).resolve(realmTemplateId);
+	}
+
+	/** Writes an unsaved template to the templates folder. Only the first save creates that folder. */
+	public static void publishTemplate(String realmTemplateId) throws IOException {
+		if (!PENDING_TEMPLATES.contains(realmTemplateId)) {
 			return;
 		}
-		requireTemplate(sourceId);
-		RealmTemplate.load(sourceId);
-		Path source = paths.templates().resolve(sourceId);
-		copyTree(source, target);
-		if (!Files.exists(target.resolve(TEMPLATE_METADATA_FILE))) {
-			writeMetadata(target, defaultMetadata());
+		Path target = paths.templates().resolve(realmTemplateId);
+		try {
+			copyTree(pendingDirectory(realmTemplateId), target);
+		} catch (IOException exception) {
+			try {
+				deleteRecursively(target);
+			} catch (IOException cleanup) {
+				exception.addSuppressed(cleanup);
+			}
+			throw exception;
 		}
-		reseedCopy(templateId);
+		PENDING_TEMPLATES.remove(realmTemplateId);
+	}
+
+	/** Drops an unsaved template when its edit realm closes. A saved template only loses its temporary copy. */
+	public static void discardPendingTemplate(String realmTemplateId) throws IOException {
+		PENDING_TEMPLATES.remove(realmTemplateId);
+		deleteRecursively(pendingDirectory(realmTemplateId));
 	}
 
 	private static void reseedCopy(String templateId) throws IOException {
-		Files.deleteIfExists(paths.templates().resolve(templateId).resolve("level.dat"));
-		RealmLevelData.createFreshWorld(paths.templates().resolve(templateId));
+		Path directory = getRealmTemplateWorldDirectory(templateId);
+		Files.deleteIfExists(directory.resolve("level.dat"));
+		RealmLevelData.createFreshWorld(directory);
 		editMetadata(templateId, metadata -> {
 			for (String key : List.copyOf(MetadataTags.keys(metadata))) {
 				if (key.startsWith(SEED_PREFIX)) {
@@ -118,6 +166,8 @@ public final class RealmTemplateManager {
 		CompoundTag metadata = new CompoundTag();
 		MetadataTags.set(metadata, "sharePlayerSaves", Boolean.toString(RealmSettings.get(RealmSettings.DEFAULT_SHARE_PLAYER_SAVES)));
 		MetadataTags.set(metadata, "unloadWhenIdle", Boolean.toString(RealmSettings.get(RealmSettings.DEFAULT_UNLOAD_WHEN_IDLE)));
+		MetadataTags.set(metadata, "respawnInRealm", Boolean.toString(RealmSettings.get(RealmSettings.DEFAULT_RESPAWN_IN_REALM)));
+		MetadataTags.set(metadata, "savePlayerCoords", Boolean.toString(RealmSettings.get(RealmSettings.DEFAULT_SAVE_PLAYER_COORDS)));
 		MetadataTags.set(metadata, ORIGIN_KEY, RealmDimension.DEFAULT_ORIGIN);
 		return metadata;
 	}
@@ -135,6 +185,9 @@ public final class RealmTemplateManager {
 	public static Path getRealmTemplateWorldDirectory(String realmTemplateId) {
 		if (realmTemplateId == null) {
 			return null;
+		}
+		if (PENDING_TEMPLATES.contains(realmTemplateId)) {
+			return pendingDirectory(realmTemplateId);
 		}
 		return paths.templates().resolve(realmTemplateId);
 	}
@@ -157,6 +210,7 @@ public final class RealmTemplateManager {
 		RealmTemplate template = new RealmTemplate(realmTemplateId, metadata);
 		String storedKey = key;
 		String storedValue = value;
+		RouteTarget route = null;
 		if (key.startsWith(PERSISTENT_PREFIX)) {
 			String dimensionId = RealmDimension.idFromStored(key.substring(PERSISTENT_PREFIX.length()));
 			requireDimension(template, dimensionId, dimensionId);
@@ -174,23 +228,21 @@ public final class RealmTemplateManager {
 		} else if (key.startsWith(ROUTE_PREFIX)) {
 			try {
 				Integer.parseInt(key.substring(ROUTE_PREFIX.length()));
-				if (!value.equals(ROUTE_NONE)) {
-					RouteTarget.parse(value);
-				}
+				route = RouteTarget.parse(value);
 			} catch (IllegalArgumentException exception) {
 				throw new IOException(Lang.t("realmscore.error.invalid_route", key, exception.getMessage()), exception);
 			}
 		} else {
 			throw new IOException(Lang.t("realmscore.error.unknown_template_key", key, FLAG_KEYS));
 		}
-		if (key.startsWith(ROUTE_PREFIX) && value.equals(ROUTE_NONE)) {
-			MetadataTags.remove(metadata, key);
+		if (key.startsWith(ROUTE_PREFIX)) {
+			MetadataTags.setRoute(metadata, key, route);
 		} else {
 			MetadataTags.set(metadata, storedKey, storedValue);
 		}
 		requireLoadOnStartup(Lang.t("realmscore.word.owner_template", realmTemplateId), readFlag(metadata, RealmFlag.LOAD_ON_STARTUP.key(), RealmFlag.LOAD_ON_STARTUP.templateDefault()),
 			readFlag(metadata, RealmFlag.UNLOAD_WHEN_IDLE.key(), RealmFlag.UNLOAD_WHEN_IDLE.templateDefault()), !template.persistentDimensions().isEmpty());
-		writeMetadata(paths.templates().resolve(realmTemplateId), metadata);
+		writeMetadata(getRealmTemplateWorldDirectory(realmTemplateId), metadata);
 	}
 
 	private static void requireBoolean(String key, String value) throws IOException {
@@ -213,7 +265,7 @@ public final class RealmTemplateManager {
 	private static void editMetadata(String realmTemplateId, MetadataEdit edit) throws IOException {
 		CompoundTag metadata = loadTemplateMetadata(realmTemplateId);
 		edit.apply(metadata);
-		writeMetadata(paths.templates().resolve(realmTemplateId), metadata);
+		writeMetadata(getRealmTemplateWorldDirectory(realmTemplateId), metadata);
 	}
 
 	private static void copyTree(Path source, Path target) throws IOException {
@@ -292,7 +344,7 @@ public final class RealmTemplateManager {
 		if (!Files.isDirectory(sourceDirectory)) {
 			return;
 		}
-		Path target = getDimensionDirectory(paths.templates().resolve(realmTemplateId), dimensionId);
+		Path target = getDimensionDirectory(getRealmTemplateWorldDirectory(realmTemplateId), dimensionId);
 		copyTree(sourceDirectory, target);
 	}
 
@@ -331,7 +383,7 @@ public final class RealmTemplateManager {
 		if (!Files.isDirectory(source)) {
 			return 0;
 		}
-		Path target = getDimensionDirectory(paths.templates().resolve(realmTemplateId), dimensionId);
+		Path target = getDimensionDirectory(getRealmTemplateWorldDirectory(realmTemplateId), dimensionId);
 		Files.createDirectories(target);
 		int saved = 0;
 		Path sourceRegions = source.resolve("region");

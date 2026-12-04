@@ -3,10 +3,12 @@ package realms.core.internal.realm;
 import realms.core.internal.storage.RealmFlag;
 import realms.core.internal.storage.MetadataTags;
 import realms.core.internal.route.RouteTarget;
+import realms.core.internal.template.RealmTemplate;
 import realms.core.internal.template.RealmTemplateManager;
 import realms.core.internal.util.Lang;
 import net.minecraft.server.MinecraftServer;
 import java.io.IOException;
+import java.util.List;
 import static realms.core.internal.realm.RealmRegistry.REALMS_BY_ID;
 import static realms.core.internal.realm.RealmRegistry.realmExists;
 import static realms.core.internal.realm.RealmRegistry.realmKey;
@@ -17,7 +19,7 @@ import static realms.core.internal.storage.MetadataTags.DIMENSION_PREFIX;
 import static realms.core.internal.storage.MetadataTags.PERSISTENT_PREFIX;
 import static realms.core.internal.storage.MetadataTags.ROUTE_PREFIX;
 import static realms.core.internal.storage.MetadataTags.WORLD_TYPE_PREFIX;
-import static realms.core.internal.route.RealmRoutes.clearRoute;
+import static realms.core.internal.route.RealmRoutes.renameRouteTarget;
 import static realms.core.internal.route.RealmRoutes.setRoute;
 import static realms.core.internal.realm.RealmUnloading.changeWorldType;
 import static realms.core.internal.realm.RealmUnloading.discardIfEmpty;
@@ -31,7 +33,16 @@ public final class RealmFlags {
 	private RealmFlags() {
 	}
 
+	/** Edit realms take their flags, routes and origin from their template, so they cannot be changed directly. */
+	public static void requireNotTemplateEdit(String realmId) {
+		Realm realmInstance = REALMS_BY_ID.get(realmId);
+		if (realmInstance != null && realmInstance.templateEdit) {
+			throw new IllegalArgumentException(Lang.t("realmscore.error.template_edit_fixed", realmId, realmInstance.realmTemplateId));
+		}
+	}
+
 	public static void setUnloadWhenIdle(MinecraftServer server, String realmId, boolean unloadWhenIdle) throws IOException {
+		requireNotTemplateEdit(realmId);
 		ensureLoaded(server);
 		Realm realmInstance = REALMS_BY_ID.get(realmId);
 		if (realmInstance == null) {
@@ -53,11 +64,35 @@ public final class RealmFlags {
 	}
 
 	public static void setRealmFlag(MinecraftServer server, String realmId, String key, String value) throws IOException {
+		requireNotTemplateEdit(realmId);
 		Realm realmInstance = requirePersistentRealm(server, realmId);
 		try {
 			applyKey(server, realmInstance, key, value);
 		} finally {
 			discardIfEmpty(server, realmInstance);
+		}
+	}
+
+	/**
+	 * Mirrors a template key just set by {@code /realms template set} onto the live edit instances of that template, so
+	 * routing and flags apply at once. Edit instances stay temporary: their persistent dimensions are never touched.
+	 */
+	public static void mirrorTemplateEdit(String templateId, String key, String value) throws IOException {
+		for (Realm realmInstance : List.copyOf(REALMS_BY_ID.values())) {
+			if (!realmInstance.templateEdit || !templateId.equals(realmInstance.realmTemplateId)) {
+				continue;
+			}
+			if (key.startsWith(ROUTE_PREFIX)) {
+				int requestedDimensionId = Integer.parseInt(key.substring(ROUTE_PREFIX.length()));
+				setRoute(realmInstance.id, requestedDimensionId, renameRouteTarget(RouteTarget.parse(value), templateId, realmInstance.id));
+			} else if (key.equals("origin")) {
+				realmInstance.setOriginDimensionId(RealmDimension.idFromStored(value));
+			} else {
+				RealmFlag flag = RealmFlag.of(key);
+				if (flag != null) {
+					realmInstance.setFlag(flag, RealmTemplate.load(templateId).flag(flag));
+				}
+			}
 		}
 	}
 
@@ -86,11 +121,7 @@ public final class RealmFlags {
 			throw new IllegalArgumentException(Lang.t("realmscore.error.unknown_realm_key", key, RealmTemplateManager.FLAG_KEYS));
 		}
 		int requestedDimensionId = Integer.parseInt(key.substring(ROUTE_PREFIX.length()));
-		if (value.equals(RealmTemplateManager.ROUTE_NONE)) {
-			clearRoute(realmInstance.id, requestedDimensionId);
-		} else {
-			setRoute(realmInstance.id, requestedDimensionId, RouteTarget.parse(value));
-		}
+		setRoute(realmInstance.id, requestedDimensionId, RouteTarget.parse(value));
 	}
 
 	private static void setOrigin(Realm realmInstance, String value) throws IOException {

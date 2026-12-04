@@ -5,6 +5,7 @@ import realms.core.internal.util.Lang;
 import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.core.net.command.CommandSource;
+import java.util.ArrayList;
 import java.util.List;
 import static realms.core.internal.command.CommandSupport.literal;
 import static realms.core.internal.command.CommandSupport.run;
@@ -22,7 +23,9 @@ final class SettingsCommands {
 		ArgumentBuilderLiteral<CommandSource> node = literal("settings")
 			.requires(source -> source.hasAdmin())
 			.executes(context -> settings(context.getSource()));
-		for (String key : RealmSettings.KEYS) {
+		List<String> flagKeys = new ArrayList<>(RealmSettings.KEYS);
+		flagKeys.addAll(RealmSettings.PERSONAL_KEYS);
+		for (String key : flagKeys) {
 			node.then(literal(key).then(valueArgument(booleans)
 				.executes(context -> setSetting(context.getSource(), key, stringArgument(context, "value")))));
 		}

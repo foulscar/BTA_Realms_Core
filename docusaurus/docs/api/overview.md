@@ -44,4 +44,4 @@ Compile against the jar (for example with a `modImplementation` or `compileOnly`
 - Invalid IDs, unknown flags and illegal changes throw `IllegalArgumentException` or `IllegalStateException` with a readable message.
 - Call everything from the server thread.
 - Realm and dimension IDs use letters, digits, `.`, `-` and `_`.
-- Worlds are plain BTA `WorldServer`s, and player portal colours are BTA `DyeColor`s.
+- Worlds are plain BTA `WorldServer`s. Portal colours (BTA `DyeColor`) only matter for travel through a native portal; the API's explicit transfer methods do not take one.

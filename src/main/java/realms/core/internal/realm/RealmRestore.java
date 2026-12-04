@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import static realms.core.internal.realm.RealmInstanceManager.usesFreshWorld;
 import static realms.core.internal.realm.RealmRegistry.REALMS_BY_ID;
+import static realms.core.internal.realm.RealmRegistry.createTemporaryDirectory;
 import static realms.core.internal.realm.RealmRegistry.loadedServer;
 import static realms.core.internal.realm.RealmRegistry.realmIdOfKey;
 import static realms.core.internal.realm.RealmRegistry.realmKey;
@@ -58,6 +59,7 @@ public final class RealmRestore {
 			restoreDimensions(realmInstance);
 			restoreSeed(realmInstance);
 			restoreFlags(realmInstance);
+			createTemporaryDirectory(realmId);
 			REALMS_BY_ID.put(realmId, realmInstance);
 			return realmInstance;
 		} catch (IOException | NumberFormatException exception) {
@@ -140,6 +142,16 @@ public final class RealmRestore {
 			}
 			saveRegistry();
 		}
+	}
+
+	/** Whether a dimension of a realm stored in the registry is based on a template, matching {@link Realm#isTemplateBased}. */
+	public static boolean isRegistryTemplateBased(String realmId, String dimensionId) {
+		String template = MetadataTags.get(registry, realmKey(realmId, "template"), "");
+		if (!template.isEmpty() && !template.equals(Realm.BASE_REALM_ID)) {
+			return true;
+		}
+		CompoundTag entry = MetadataTags.getCompound(registry, realmKey(realmId, DIMENSION_PREFIX + dimensionId));
+		return entry != null && MetadataTags.get(entry, "from") != null;
 	}
 
 	public static Map<String, Integer> loadRegistryDimensions(String realmId) {

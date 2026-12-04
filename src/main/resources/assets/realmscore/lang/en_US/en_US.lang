@@ -7,7 +7,9 @@ realmscore.command.version_unknown=unknown
 realmscore.command.hint_from=§6from
 realmscore.command.hint_base_default=§2%s§r which defaults to the default world type for that dimension
 realmscore.command.hint_world_type=§5%s§r for the %s dimension
-realmscore.command.usage_personal=Usage: /realms personal
+realmscore.command.usage_personal=Usage: /realms personal [enter|leave|info|reset]
+realmscore.command.personal_none=You have no personal realm yet. Use /realms personal to create it
+realmscore.command.not_in_personal=You are not in your personal realm
 realmscore.command.unknown=Unknown command
 realmscore.command.not_in_instance_info=You are not in a realm instance. Use /realms instance info <realm>
 realmscore.command.not_in_instance_reset=You are not in a realm instance. Use /realms instance reset <realm>[:<dimension>]
@@ -29,6 +31,7 @@ realmscore.command.created_template_dimension_from=Created dimension %s of templ
 realmscore.command.created_template_dimension=Created dimension %s (%s) of template %s
 realmscore.command.only_custom_default=Only custom dimensions of DEFAULT can be edited: /realms template edit DEFAULT:<dimension>
 realmscore.command.editing_template=Editing template %s. Use /realms template save to store your changes.
+realmscore.command.editing_template_temporary=§eEverything is temporary until you save!
 realmscore.command.stand_in_template_edit=Stand in a template edit realm to save it.
 realmscore.command.saved_chunks=Saved %s chunks to template %s
 realmscore.command.whole_realm_only=Use only the name here (%s), not a dimension
@@ -70,8 +73,7 @@ realmscore.info.label.template=template
 realmscore.info.label.players=players
 realmscore.info.label.flags=flags
 realmscore.info.label.routes=routes
-realmscore.info.label.persistent=persistent
-realmscore.info.label.loaded=loaded
+realmscore.info.label.coordinates=coordinates
 realmscore.info.flag.share_player_saves=sharePlayerSaves
 realmscore.info.flag.unload_when_idle=unloadWhenIdle
 realmscore.info.flag.load_on_startup=loadOnStartup
@@ -79,18 +81,30 @@ realmscore.info.flag.respawn_in_realm=respawnInRealm
 realmscore.info.flag.save_player_coords=savePlayerCoords
 realmscore.info.flag.default_share_player_saves=defaultSharePlayerSaves
 realmscore.info.flag.default_unload_when_idle=defaultUnloadWhenIdle
+realmscore.info.flag.default_respawn_in_realm=defaultRespawnInRealm
+realmscore.info.flag.default_save_player_coords=defaultSavePlayerCoords
+realmscore.info.flag.personal_share_player_saves=personalSharePlayerSaves
+realmscore.info.flag.personal_unload_when_idle=personalUnloadWhenIdle
+realmscore.info.flag.personal_respawn_in_realm=personalRespawnInRealm
+realmscore.info.flag.personal_save_player_coords=personalSavePlayerCoords
 realmscore.info.flag.personal_realms=personalRealms
 realmscore.info.flag.personal_template=personalTemplate
+realmscore.info.flag.connect_portal=connectPortal
 realmscore.info.tag.persistent=[persistent]
 realmscore.info.tag.temporary=[temporary]
 realmscore.info.tag.template_edit=[template edit]
 realmscore.info.tag.server_world=[server world]
+realmscore.info.tag.loaded=§lLOADED§r
+realmscore.info.tag.persistent_dimension=§lPERSISTENT§r
+realmscore.info.tag.template_dimension=§lTEMPLATE§r
 realmscore.info.tag.unloaded=[unloaded]
+realmscore.info.tag.default=[default]
 realmscore.info.tag.unreadable=[unreadable]
 
 # Settings (RealmSettings)
 realmscore.settings.header=Realms! Core settings
 realmscore.settings.flag_defaults=Flag defaults
+realmscore.settings.personal_flag_defaults=Personal realm flag defaults
 realmscore.settings.features=Features
 realmscore.settings.file_comment=Realms! Core settings
 
@@ -113,13 +127,14 @@ realmscore.player.spawn_unavailable=Cannot place player %s at the overworld spaw
 # Routes (RouteTarget, RealmRoutes)
 realmscore.route.missing=Route destination is missing
 realmscore.route.invalid_format=Invalid route destination format
-realmscore.route.invalid_option=Optional route field must be coordinates=x,y,z
+realmscore.route.invalid_option=Optional route field must be coordinates=x,y,z or connectPortal=true/false
 realmscore.route.coordinates_missing=Route coordinates must contain x,y,z
-realmscore.route.realm_format=Realm route must be realm:<name> or realm:<name>:<dimension>
-realmscore.route.unknown_prefix=Route destination must start with 'dimension:', 'local:' or 'realm:'
+realmscore.route.realm_format=Realm route must be realm:<name>:<dimension> or realm:<name>:origin
+realmscore.route.unknown_prefix=Route destination must start with 'local:' or 'realm:'
 realmscore.route.realm_unavailable=Routed destination realm is not loaded or persistent: %s
 realmscore.route.dimension_unavailable=Routed dimension %s of realm %s is unavailable
 realmscore.route.invalid_entry=Invalid route entry '%s' in %s
+realmscore.route.loading_dimension=§6Loading dimension...
 
 # Errors and validation
 realmscore.error.player_only=This command can only be used by a player.
@@ -154,6 +169,7 @@ realmscore.error.realm_cannot_load_dimension=Realm %s cannot load dimension %s
 realmscore.error.realm_already_has_dimension=Realm %s already has dimension %s
 realmscore.error.realm_not_loaded=Realm %s is not loaded
 realmscore.error.realm_template_editing=Realm %s is a template being edited; use /realms template reset instead
+realmscore.error.template_edit_fixed=Realm %s is a template edit; its flags, routes and origin follow template %s. Use /realms template set instead
 realmscore.error.realm_exists=Realm already exists: %s
 realmscore.error.dimension_not_loaded=Dimension %s of realm %s is not loaded
 realmscore.error.dimension_from_template=Dimension %s is based on a template; its world type comes from the template
@@ -224,13 +240,18 @@ realmscore.error.world_name_blank=World name cannot be null or blank
 realmscore.error.pending_reset_failed=Unable to apply the pending reset of %s
 
 # Items
-realmscore.item.loading_pumpkin=Loading Pumpkin
+realmscore.item.loading_pumpkin=§r§6Realms! Pumpkin
+realmscore.item.loading_pumpkin.lore=§o§aUsed to blind the player while loading chunks
 realmscore.help.single_line=Cannot display help on single-line command source
 realmscore.help.unknown=Unknown command '/%s'
 realmscore.help.header=§6Help: §a%s§r
 realmscore.help.footer=§6Use §a/%s help <command>§6 for details on one command§r
 realmscore.help.desc.realms.help=Show this help
-realmscore.help.desc.realms.personal=Enter your own persistent realm
+realmscore.help.desc.realms.personal=Your own persistent realm
+realmscore.help.desc.realms.personal.enter=Enter your own persistent realm
+realmscore.help.desc.realms.personal.leave=Return to the overworld from your personal realm
+realmscore.help.desc.realms.personal.info=Show your personal realm's details
+realmscore.help.desc.realms.personal.reset=Wipe your personal realm and regenerate it; its contents are lost
 realmscore.help.desc.realms.info=Show the loaded realms and where you are
 realmscore.help.desc.realms.instance=Manage live realms
 realmscore.help.desc.realms.template=Manage realm templates

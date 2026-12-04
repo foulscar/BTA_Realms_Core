@@ -1,6 +1,7 @@
 package realms.core.internal.realm;
 
 import realms.core.internal.storage.MetadataTags;
+import realms.core.internal.storage.RealmFlag;
 import realms.core.internal.route.RouteTarget;
 import realms.core.internal.template.RealmTemplateManager;
 import realms.core.internal.util.Lang;
@@ -184,15 +185,15 @@ public final class PersonalRealms {
 	}
 
 	private static boolean renameRoute(CompoundTag tags, String key, String oldId, String newId) {
-		String value = MetadataTags.get(tags, key);
-		String renamed;
+		RouteTarget route;
 		try {
-			renamed = renameRouteTarget(RouteTarget.parse(value), oldId, newId).serialize();
+			route = RouteTarget.fromTag(MetadataTags.getCompound(tags, key));
 		} catch (IllegalArgumentException exception) {
 			return false;
 		}
-		MetadataTags.set(tags, key, renamed);
-		return !renamed.equals(value);
+		RouteTarget renamed = renameRouteTarget(route, oldId, newId);
+		MetadataTags.setRoute(tags, key, renamed);
+		return !renamed.equals(route);
 	}
 
 	private static void renameRoutesInTemplates(String oldId, String newId) {
@@ -234,6 +235,12 @@ public final class PersonalRealms {
 		Files.move(temporary, path, StandardCopyOption.REPLACE_EXISTING);
 	}
 
+	/** The current id of the player's personal realm, or null if they have none. Creates nothing. */
+	public static String personalRealmIdOf(MinecraftServer server, UUID playerId) throws IOException {
+		ensureLoaded(server);
+		return personalRealmOwnedBy(playerId);
+	}
+
 	public static Realm getOrCreatePersonalRealm(MinecraftServer server, UUID playerId, String playerName) throws IOException {
 		String owned = personalRealmOwnedBy(playerId);
 		if (owned != null) {
@@ -252,8 +259,10 @@ public final class PersonalRealms {
 		try {
 			setRealmProperty(name, OWNER_PROPERTY, playerId.toString());
 			realmInstance = createRealm(server, name, template, false, null, true);
-			realmInstance.setSharePlayerSaves(true);
-			realmInstance.setUnloadWhenIdle(true);
+			realmInstance.setSharePlayerSaves(RealmSettings.get(RealmSettings.PERSONAL_SHARE_PLAYER_SAVES));
+			realmInstance.setUnloadWhenIdle(RealmSettings.get(RealmSettings.PERSONAL_UNLOAD_WHEN_IDLE));
+			realmInstance.setFlag(RealmFlag.RESPAWN_IN_REALM, RealmSettings.get(RealmSettings.PERSONAL_RESPAWN_IN_REALM));
+			realmInstance.setFlag(RealmFlag.SAVE_PLAYER_COORDS, RealmSettings.get(RealmSettings.PERSONAL_SAVE_PLAYER_COORDS));
 			realmInstance.setLoadOnStartup(false);
 
 			setDimensionPersistent(realmInstance, realmInstance.originDimensionId, true);

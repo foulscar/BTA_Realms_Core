@@ -37,6 +37,15 @@ public final class RealmUnloading {
 		DIMENSIONS_BY_ID.remove(realmDimension.runtimeDimensionId);
 	}
 
+	private static void deleteTemporaryDirectory(String realmId) {
+		try {
+			RegionFileCache.flushCache();
+			deleteRecursively(paths.temporary().resolve(realmId));
+		} catch (IOException exception) {
+			LOGGER.warn(Lang.t("realmscore.log.temp_delete_failed", realmId), exception);
+		}
+	}
+
 	static void discardRealm(MinecraftServer server, Realm realmInstance) {
 		for (RealmDimension dimension : realmInstance.getDimensions()) {
 			removeDimension(server, dimension);
@@ -45,6 +54,14 @@ public final class RealmUnloading {
 		WORLD_LEVEL_DATA.remove(realmInstance.id);
 		WORLD_LEVEL_STORAGES.remove(realmInstance.id);
 		WORLD_LEVEL_STORAGES.remove("temporary:" + realmInstance.id);
+		deleteTemporaryDirectory(realmInstance.id);
+		if (realmInstance.templateEdit && REALMS_BY_ID.values().stream().noneMatch(other -> other.templateEdit && realmInstance.realmTemplateId.equals(other.realmTemplateId))) {
+			try {
+				RealmTemplateManager.discardPendingTemplate(realmInstance.realmTemplateId);
+			} catch (IOException exception) {
+				LOGGER.warn(Lang.t("realmscore.log.temp_delete_failed", realmInstance.realmTemplateId), exception);
+			}
+		}
 	}
 
 	static void discardIfEmpty(MinecraftServer server, Realm realmInstance) {
@@ -142,14 +159,6 @@ public final class RealmUnloading {
 			}
 		}
 		discardRealm(server, realmInstance);
-		if (!realmInstance.isPersistent()) {
-			try {
-				RegionFileCache.flushCache();
-				deleteRecursively(paths.temporary().resolve(realmInstance.id));
-			} catch (IOException exception) {
-				LOGGER.warn(Lang.t("realmscore.log.temp_delete_failed", realmInstance.id), exception);
-			}
-		}
 		LOGGER.info(Lang.t("realmscore.log.realm_unloaded", realmInstance.id));
 	}
 }

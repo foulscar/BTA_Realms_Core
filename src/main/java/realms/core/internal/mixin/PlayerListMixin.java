@@ -12,6 +12,10 @@ import net.minecraft.core.net.packet.Packet;
 import net.minecraft.core.player.gamemode.Gamemode;
 import net.minecraft.core.net.packet.PacketRespawn;
 import net.minecraft.core.world.Dimension;
+import net.minecraft.core.world.PortalHandler;
+import net.minecraft.core.world.World;
+import net.minecraft.core.entity.Entity;
+import net.minecraft.core.util.helper.DyeColor;
 import net.minecraft.core.world.pos.TilePos;
 import net.minecraft.core.world.save.PlayerIO;
 import net.minecraft.server.MinecraftServer;
@@ -74,6 +78,20 @@ public abstract class PlayerListMixin {
 		}
 	}
 
+	@Redirect(
+		method = "sendPlayerToOtherDimension",
+		at = @At(
+			value = "INVOKE",
+			target = "Lnet/minecraft/core/world/PortalHandler;teleportEntity(Lnet/minecraft/core/world/World;Lnet/minecraft/core/entity/Entity;Lnet/minecraft/core/util/helper/DyeColor;Lnet/minecraft/core/world/Dimension;Lnet/minecraft/core/world/Dimension;)V"
+		)
+	)
+	private void realmscore$connectPortal(PortalHandler handler, World world, Entity entity, DyeColor portalColor, Dimension lastDim, Dimension newDim) {
+		if (RealmRoutes.bypassesPortalConnection()) {
+			return;
+		}
+		handler.teleportEntity(world, entity, portalColor, lastDim, newDim);
+	}
+
 	@Inject(method = "sendPlayerToOtherDimension", at = @At("HEAD"))
 	private void realmscore$captureSource(PlayerServer player, int targetDimension, net.minecraft.core.util.helper.DyeColor portalColor, boolean forceRespawn, CallbackInfo ci) {
 		realmscore$sourceDimension.set(player.dimension);
@@ -96,15 +114,21 @@ public abstract class PlayerListMixin {
 		)
 	)
 	private void realmscore$pumpkinBeforeChunkDrop(PlayerServer player, int targetDimension, net.minecraft.core.util.helper.DyeColor portalColor, boolean forceRespawn, CallbackInfo ci) {
-		PlayerLanding.placeLoadingPumpkin(player);
+		Integer source = realmscore$sourceDimension.get();
+		if (PlayerLanding.sameBaseDimension(source == null ? player.dimension : source, targetDimension)) {
+			PlayerLanding.placeLoadingPumpkin(player);
+		}
 	}
 
 	@Inject(method = "sendPlayerToOtherDimension", at = @At("TAIL"))
 	private void realmscore$clearSource(PlayerServer player, int targetDimension, net.minecraft.core.util.helper.DyeColor portalColor, boolean generatePortal, CallbackInfo ci) {
 		Integer source = realmscore$sourceDimension.get();
 		realmscore$sourceDimension.remove();
-		PlayerLanding.applyTransferCoordinates(player, source == null ? player.dimension : source, generatePortal);
-		PlayerLanding.holdUntilChunksSent(player);
+		int from = source == null ? player.dimension : source;
+		boolean explicit = PlayerLanding.applyTransferCoordinates(player, from, generatePortal);
+		if (PlayerLanding.sameBaseDimension(from, player.dimension)) {
+			PlayerLanding.holdUntilChunksSent(player, explicit);
+		}
 
 		if (source != null && !RealmRoutes.inSameRealm(source, player.dimension)) {
 			RealmUnloading.onPlayerLeftDimension(MinecraftServer.getInstance(), source, player);
@@ -119,8 +143,12 @@ public abstract class PlayerListMixin {
 		realmscore$sourceDimension.remove();
 
 		if (respawned != null) {
-			PlayerLanding.carryHeldHead(player, respawned);
-			PlayerLanding.holdUntilChunksSent(respawned);
+			PlayerLanding.carryLoadingPumpkin(player, respawned);
+			if (PlayerLanding.sameBaseDimension(source == null ? player.dimension : source, respawned.dimension)) {
+				PlayerLanding.holdUntilChunksSent(respawned);
+			} else {
+				PlayerLanding.releaseHold(respawned);
+			}
 		}
 		if (source != null) {
 			RealmUnloading.onPlayerLeftDimension(MinecraftServer.getInstance(), source, player);
@@ -180,7 +208,7 @@ public abstract class PlayerListMixin {
 		)
 	)
 	private void realmscore$preserveEphemeralPlayerSave(PlayerIO playerIO, Player player) {
-		PlayerLanding.saveWithOwnHead(player, () -> realmscore$savePlayerData(playerIO, player));
+		realmscore$savePlayerData(playerIO, player);
 	}
 
 	@Unique

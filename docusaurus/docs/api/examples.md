@@ -11,7 +11,7 @@ public static Realm startMatch(MinecraftServer server, Template arenaTemplate, L
     Realm arena = Realm.create(server, null, arenaTemplate);
     arena.setUnloadWhenIdle(server, true);
     for (PlayerServer player : players) {
-        arena.sendPlayer(server, player, DyeColor.WHITE);
+        arena.sendPlayer(server, player);
     }
     return arena;
 }

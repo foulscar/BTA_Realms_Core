@@ -80,7 +80,7 @@ public final class MetadataTags {
 				continue;
 			}
 			try {
-				routes.put(Integer.parseInt(key.substring(prefix.length())), RouteTarget.parse(get(tags, key)));
+				routes.put(Integer.parseInt(key.substring(prefix.length())), RouteTarget.fromTag(getCompound(tags, key)));
 			} catch (IllegalArgumentException exception) {
 				throw new IOException(Lang.t("realmscore.route.invalid_entry", key, fileName), exception);
 			}
@@ -131,6 +131,10 @@ public final class MetadataTags {
 
 	public static void set(CompoundTag tags, String key, String value) {
 		tags.putString(key, value);
+	}
+
+	public static void setRoute(CompoundTag tags, String key, RouteTarget route) {
+		tags.putCompound(key, route.toTag());
 	}
 
 	public static void remove(CompoundTag tags, String key) {

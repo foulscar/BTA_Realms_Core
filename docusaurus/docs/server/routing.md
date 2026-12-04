@@ -15,21 +15,27 @@ A **route** overrides this for one dimension of one realm. Routes belong to a re
 /realms template set <template> route.<id> <destination>
 ```
 
-`<id>` is the BTA dimension the player is leaving towards: `0` overworld, `1` nether, `2` drift. Use `none` to remove the route.
+`<id>` is the BTA dimension the player is leaving towards: `0` overworld, `1` nether, `2` drift.
 
 ## Destinations
 
 | Destination | Meaning |
 | --- | --- |
-| `dimension:<id>` | A BTA dimension, by ID, as a literal. |
-| `local:<dimension>` | A named dimension of the same realm. |
-| `realm:<realm>` | The origin dimension of another realm. |
-| `realm:<realm>:<dimension>` | A specific dimension of another realm. |
+| `local:<dimension>` | A dimension of the same realm: a default (`overworld`, `nether`, `drift`) or a custom one. |
+| `local:origin` | The origin dimension of the same realm. |
+| `realm:<realm>:<dimension>` | A dimension of another realm. The realm must be persistent. |
+| `realm:<realm>:origin` | The origin dimension of another realm. The realm must be persistent. |
 
 Add `;coordinates=x,y,z` to arrive at a fixed position:
 
 ```text
 /realms instance set lobby route.1 realm:survival:nether;coordinates=0,70,0
+```
+
+Add `;connectPortal=false` to skip portal creation. The player arrives at the given coordinates. Without them, a realm that saves player coordinates puts the player at their saved position, and otherwise at the destination dimension's worldspawn. No portal is built on the other side. The default, `connectPortal=true`, builds a portal using BTA's or a mod's normal portal logic:
+
+```text
+/realms instance set lobby route.1 realm:survival:nether;connectPortal=false
 ```
 
 ## Respawns

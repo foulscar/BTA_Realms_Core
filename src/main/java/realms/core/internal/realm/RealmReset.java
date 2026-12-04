@@ -252,7 +252,9 @@ public final class RealmReset {
 		}
 		RegionFileCache.flushCache();
 		deleteRecursively(getDimensionDirectory(RealmTemplateManager.getRealmTemplateWorldDirectory(templateId), dimensionId));
-		RealmTemplateManager.reseedTemplateDimension(templateId, dimensionId);
+		if (RealmTemplateManager.templateExists(templateId)) {
+			RealmTemplateManager.reseedTemplateDimension(templateId, dimensionId);
+		}
 		return Lang.t("realmscore.instance.reset_template", templateId, dimensionId);
 	}
 
@@ -277,7 +279,7 @@ public final class RealmReset {
 					occupants.add(new Occupant(playerServer, dimensionId, data.realmscore$hasSaveLocation(),
 						data.realmscore$getSaveDimensionId(), data.realmscore$getSaveX(), data.realmscore$getSaveY(),
 						data.realmscore$getSaveZ(), data.realmscore$getSaveLocationRealmId()));
-					sendPlayerToDimension(server, playerServer, Dimension.OVERWORLD.id, null);
+					sendPlayerToDimension(server, playerServer, Dimension.OVERWORLD.id);
 				}
 			}
 		} finally {
@@ -294,7 +296,7 @@ public final class RealmReset {
 				continue;
 			}
 			PlayerServer player = occupant.player();
-			sendPlayerToDimension(server, player, dimensionId, null);
+			sendPlayerToDimension(server, player, dimensionId);
 			PlayerLanding.centerChunkQueue(player);
 			RealmPlayerData data = (RealmPlayerData) player;
 			if (occupant.hadSaveLocation() && !realmInstance.id.equals(occupant.saveRealmId())) {

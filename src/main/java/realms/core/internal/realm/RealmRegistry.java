@@ -145,7 +145,11 @@ public final class RealmRegistry {
 		return realmDirectory.resolve(DIMENSIONS_DIRECTORY).resolve(RealmDimension.storedId(dimensionId));
 	}
 
-	static void deleteRecursively(Path root) throws IOException {
+	public static void createTemporaryDirectory(String realmId) throws IOException {
+		Files.createDirectories(paths.temporary().resolve(realmId));
+	}
+
+	public static void deleteRecursively(Path root) throws IOException {
 		if (!Files.exists(root)) {
 			return;
 		}

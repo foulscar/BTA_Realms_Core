@@ -6,10 +6,12 @@ import realms.core.internal.storage.RealmPlayerData;
 import realms.core.internal.storage.RealmPlayerSaves;
 import realms.core.internal.realm.RealmRegistry;
 import net.minecraft.server.entity.player.PlayerServer;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerServer.class)
@@ -58,6 +60,23 @@ public abstract class PlayerServerMixin implements RealmPlayerData {
 		data.putString(PERSISTENT_REALM_KEY, realmId == null ? "" : realmId);
 		data.putString(PERSISTENT_REALM_DIMENSION_KEY, dimensionId == null ? "" : dimensionId);
 		RealmPlayerSaves.recordRealmCoords((PlayerServer) (Object) this);
+	}
+
+	/**
+	 * BTA sends a portal back to the overworld when the player is already in the portal's target dimension.
+	 * Compare against the base dimension so a realm's nether counts as the nether.
+	 */
+	@Redirect(
+		method = "onLivingUpdate",
+		at = @At(
+			value = "FIELD",
+			target = "Lnet/minecraft/server/entity/player/PlayerServer;dimension:I",
+			opcode = Opcodes.GETFIELD
+		),
+		require = 1
+	)
+	private int realmscore$portalCurrentDimension(PlayerServer player) {
+		return RealmRegistry.getClientDimensionId(player.dimension);
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))

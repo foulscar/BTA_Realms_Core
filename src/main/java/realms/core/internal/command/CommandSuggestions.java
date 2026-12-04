@@ -137,10 +137,22 @@ final class CommandSuggestions {
 		} else if (key.startsWith(MetadataTags.WORLD_TYPE_PREFIX)) {
 			values.addAll(RealmDimensions.worldTypeNames());
 		} else if (key.startsWith(MetadataTags.ROUTE_PREFIX)) {
-			values.add("none");
-			RealmDimension.DEFAULT_DIMENSIONS.values().forEach(id -> values.add("dimension:" + id));
-			dimensionIdsOf(realmId, instance).forEach(dimension -> values.add("local:" + dimension));
-			listRealmIds().forEach(realm -> values.add("realm:" + realm));
+			List<String> destinations = new ArrayList<>();
+			destinations.add("local:origin");
+			dimensionIdsOf(realmId, instance).forEach(dimension -> destinations.add("local:" + dimension));
+			for (String realm : listRealmIds()) {
+				destinations.add("realm:" + realm + ":origin");
+				dimensionIdsOf(realm, true).forEach(dimension -> destinations.add("realm:" + realm + ":" + dimension));
+			}
+			String typed = builder.getRemaining();
+			for (String destination : destinations) {
+				values.add(destination);
+				// Option suggestions only once the destination is fully typed.
+				if (typed.equals(destination) || typed.startsWith(destination + ";")) {
+					values.add(destination + ";coordinates=");
+					values.add(destination + ";connectPortal=false");
+				}
+			}
 		} else {
 			values.addAll(List.of("true", "false"));
 		}

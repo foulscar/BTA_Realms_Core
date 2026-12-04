@@ -24,7 +24,14 @@ import org.slf4j.LoggerFactory;
 public final class RealmSettings {
 	public static final String DEFAULT_SHARE_PLAYER_SAVES = "defaultSharePlayerSaves";
 	public static final String DEFAULT_UNLOAD_WHEN_IDLE = "defaultUnloadWhenIdle";
-	public static final List<String> KEYS = List.of(DEFAULT_SHARE_PLAYER_SAVES, DEFAULT_UNLOAD_WHEN_IDLE);
+	public static final String DEFAULT_RESPAWN_IN_REALM = "defaultRespawnInRealm";
+	public static final String DEFAULT_SAVE_PLAYER_COORDS = "defaultSavePlayerCoords";
+	public static final List<String> KEYS = List.of(DEFAULT_SHARE_PLAYER_SAVES, DEFAULT_UNLOAD_WHEN_IDLE, DEFAULT_RESPAWN_IN_REALM, DEFAULT_SAVE_PLAYER_COORDS);
+	public static final String PERSONAL_SHARE_PLAYER_SAVES = "personalSharePlayerSaves";
+	public static final String PERSONAL_UNLOAD_WHEN_IDLE = "personalUnloadWhenIdle";
+	public static final String PERSONAL_RESPAWN_IN_REALM = "personalRespawnInRealm";
+	public static final String PERSONAL_SAVE_PLAYER_COORDS = "personalSavePlayerCoords";
+	public static final List<String> PERSONAL_KEYS = List.of(PERSONAL_SHARE_PLAYER_SAVES, PERSONAL_UNLOAD_WHEN_IDLE, PERSONAL_RESPAWN_IN_REALM, PERSONAL_SAVE_PLAYER_COORDS);
 	public static final String PERSONAL_REALMS = "personalRealms";
 	private static final String PERSONAL_REALM_TEMPLATE = "personalRealmTemplate";
 	public static final String NO_TEMPLATE = "none";
@@ -38,7 +45,7 @@ public final class RealmSettings {
 
 	public static boolean get(String key) throws IOException {
 		requireKey(key);
-		return Boolean.parseBoolean(load().getProperty(key, "true"));
+		return Boolean.parseBoolean(load().getProperty(key, DEFAULT_SAVE_PLAYER_COORDS.equals(key) ? "false" : "true"));
 	}
 
 	public static void set(String key, String value) throws IOException {
@@ -64,13 +71,19 @@ public final class RealmSettings {
 	}
 
 	static String personalRealmTemplate() throws IOException {
-		String value = load().getProperty(PERSONAL_REALM_TEMPLATE, "").trim();
-		return value.isEmpty() ? RealmTemplateManager.DEFAULT_TEMPLATE : value;
+		String value = personalRealmTemplateSetting();
+		return value.equals(NO_TEMPLATE) ? RealmTemplateManager.DEFAULT_TEMPLATE : value;
+	}
+
+	/** The stored personalTemplate value: a template name, or {@code none} for DEFAULT (the default). */
+	private static String personalRealmTemplateSetting() throws IOException {
+		String value = load().getProperty(PERSONAL_REALM_TEMPLATE, NO_TEMPLATE).trim();
+		return value.isEmpty() ? NO_TEMPLATE : value;
 	}
 
 	public static void setPersonalRealmTemplate(String value) throws IOException {
 		if (value.equals(NO_TEMPLATE)) {
-			save(PERSONAL_REALM_TEMPLATE, "");
+			save(PERSONAL_REALM_TEMPLATE, NO_TEMPLATE);
 			return;
 		}
 		RealmTemplateManager.requireTemplate(value);
@@ -83,13 +96,26 @@ public final class RealmSettings {
 		for (String key : KEYS) {
 			source.sendMessage(RealmInfo.setting(displayName(key), get(key)));
 		}
+		source.sendMessage(RealmInfo.section(Lang.t("realmscore.settings.personal_flag_defaults"), PERSONAL_KEYS.size()));
+		for (String key : PERSONAL_KEYS) {
+			source.sendMessage(RealmInfo.setting(displayName(key), get(key)));
+		}
 		source.sendMessage(RealmInfo.section(Lang.t("realmscore.settings.features"), 2));
 		source.sendMessage(RealmInfo.setting(Lang.t("realmscore.info.flag.personal_realms"), personalRealmsEnabled()));
-		source.sendMessage(RealmInfo.setting(Lang.t("realmscore.info.flag.personal_template"), personalRealmTemplate()));
+		source.sendMessage(RealmInfo.setting(Lang.t("realmscore.info.flag.personal_template"), personalRealmTemplateSetting()));
 	}
 
 	private static String displayName(String key) {
-		return Lang.t(key.equals(DEFAULT_SHARE_PLAYER_SAVES) ? "realmscore.info.flag.default_share_player_saves" : "realmscore.info.flag.default_unload_when_idle");
+		return switch (key) {
+			case DEFAULT_SHARE_PLAYER_SAVES -> Lang.t("realmscore.info.flag.default_share_player_saves");
+			case DEFAULT_UNLOAD_WHEN_IDLE -> Lang.t("realmscore.info.flag.default_unload_when_idle");
+			case DEFAULT_RESPAWN_IN_REALM -> Lang.t("realmscore.info.flag.default_respawn_in_realm");
+			case DEFAULT_SAVE_PLAYER_COORDS -> Lang.t("realmscore.info.flag.default_save_player_coords");
+			case PERSONAL_SHARE_PLAYER_SAVES -> Lang.t("realmscore.info.flag.personal_share_player_saves");
+			case PERSONAL_RESPAWN_IN_REALM -> Lang.t("realmscore.info.flag.personal_respawn_in_realm");
+			case PERSONAL_SAVE_PLAYER_COORDS -> Lang.t("realmscore.info.flag.personal_save_player_coords");
+			default -> Lang.t("realmscore.info.flag.personal_unload_when_idle");
+		};
 	}
 
 	private static void store(String key, String value) throws IOException {
@@ -110,8 +136,8 @@ public final class RealmSettings {
 	}
 
 	private static void requireKey(String key) {
-		if (!KEYS.contains(key)) {
-			throw new IllegalArgumentException(Lang.t("realmscore.error.unknown_setting", key, String.join(", ", KEYS)));
+		if (!KEYS.contains(key) && !PERSONAL_KEYS.contains(key)) {
+			throw new IllegalArgumentException(Lang.t("realmscore.error.unknown_setting", key, String.join(", ", KEYS) + ", " + String.join(", ", PERSONAL_KEYS)));
 		}
 	}
 

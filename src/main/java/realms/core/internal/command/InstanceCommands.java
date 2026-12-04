@@ -245,7 +245,7 @@ final class InstanceCommands {
 		}
 		return run(source, () -> {
 			RealmTarget parsed = RealmTarget.parse(target);
-			sendPlayerToRealm(MinecraftServer.getInstance(), player, parsed.realm(), parsed.dimension(), null);
+			sendPlayerToRealm(MinecraftServer.getInstance(), player, parsed.realm(), parsed.dimension());
 			return 1;
 		});
 	}
@@ -255,7 +255,7 @@ final class InstanceCommands {
 		if (player == null) {
 			return 0;
 		}
-		sendPlayerToDimension(MinecraftServer.getInstance(), player, OVERWORLD_DIMENSION_ID, null);
+		sendPlayerToDimension(MinecraftServer.getInstance(), player, OVERWORLD_DIMENSION_ID);
 		return 1;
 	}
 }

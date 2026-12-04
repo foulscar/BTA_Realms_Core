@@ -14,14 +14,16 @@ import net.minecraft.core.net.command.CommandSource;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.Predicate;
 
+import static realms.core.internal.realm.RealmRestore.isRegistryTemplateBased;
 import static realms.core.internal.realm.RealmRestore.loadRegistryDimensions;
 import static realms.core.internal.realm.RealmRegistry.REALMS_BY_ID;
 import static realms.core.internal.realm.RealmRegistry.getRealm;
@@ -86,7 +88,8 @@ public final class RealmInfo {
 		List<String> lines = new ArrayList<>();
 		lines.add(entry.heading);
 		for (String child : entry.children) {
-			lines.add(child.startsWith(" ") ? INDENT + branch() + child.substring(1) : branch() + child);
+			String text = child.stripLeading();
+			lines.add(INDENT.repeat(child.length() - text.length()) + branch() + text);
 		}
 		return lines;
 	}
@@ -100,18 +103,13 @@ public final class RealmInfo {
 		if (realm.isBase()) {
 			tags += " " + Lang.t("realmscore.info.tag.server_world");
 		}
-		children.add(label(Lang.t("realmscore.info.label.dimensions")));
-		for (String dimension : realm.getDimensionIds()) {
-			children.add(" " + dimensionLine(dimension, realm.isDimensionPersistent(dimension), realm.runtimeDimensionIdIfLoaded(dimension) >= 0));
-		}
-		children.add(label(Lang.t("realmscore.info.label.origin")) + dimension(realm.originDimensionId));
 		children.add(label(Lang.t("realmscore.info.label.template")) + (realm.realmTemplateId == null ? Lang.t("realmscore.info.none") : title(realm.realmTemplateId)));
-		addFlags(children, realm::storedFlag);
+		children.add(label(Lang.t("realmscore.info.label.origin")) + dimension(realm.originDimensionId));
+		int players = realm.getDimensions().stream().mapToInt(dimension -> dimension.getWorld() == null ? 0 : dimension.getWorld().players.size()).sum();
+		children.add(label(Lang.t("realmscore.info.label.players")) + players);
 		addRoutes(children, realm.routes);
-		if (!realm.isBase()) {
-			int players = realm.getDimensions().stream().mapToInt(dimension -> dimension.getWorld() == null ? 0 : dimension.getWorld().players.size()).sum();
-			children.add(label(Lang.t("realmscore.info.label.players")) + players);
-		}
+		addDimensions(children, realm.getDimensionIds(), realm::isDimensionPersistent, dimension -> realm.runtimeDimensionIdIfLoaded(dimension) >= 0, realm::isTemplateBased);
+		addFlags(children, realm::storedFlag);
 		return new Entry(title(realm.id) + " " + tags, children);
 	}
 
@@ -124,12 +122,12 @@ public final class RealmInfo {
 			}
 		}
 		List<String> children = new ArrayList<>();
-		children.add(label(Lang.t("realmscore.info.label.dimensions")));
 		List<String> dimensions = RealmDimension.defaultAndModIds();
 		dimensions.addAll(loadRegistryDimensions(name).keySet());
-		dimensions.forEach(dimension -> children.add(" " + dimensionLine(dimension, persistent.contains(dimension), false)));
+		addDimensions(children, dimensions, persistent::contains, dimension -> false, dimension -> isRegistryTemplateBased(name, dimension));
 
 		addFlags(children, flag -> realmFlag(name, flag));
+		children.add(label(Lang.t("realmscore.info.label.players")) + 0);
 		return new Entry(title(name) + " " + Lang.t("realmscore.info.tag.unloaded"), children);
 	}
 
@@ -140,9 +138,9 @@ public final class RealmInfo {
 			List<String> children = new ArrayList<>();
 			List<String> dimensions = new ArrayList<>(RealmDimension.DEFAULT_DIMENSIONS.keySet());
 			dimensions.addAll(template.dimensions().keySet());
-			children.add(label(Lang.t("realmscore.info.label.dimensions")));
-			dimensions.forEach(dimension -> children.add(" " + dimensionLine(dimension, persistent.contains(dimension), isLoadedFromTemplate(name, dimension))));
 			children.add(label(Lang.t("realmscore.info.label.origin")) + dimension(template.origin()));
+			addRoutes(children, template.routes());
+			addDimensions(children, dimensions, persistent::contains, dimension -> isLoadedFromTemplate(name, dimension), dimension -> false);
 			Set<RealmFlag> enabled = EnumSet.noneOf(RealmFlag.class);
 			for (RealmFlag flag : RealmFlag.values()) {
 				if (template.flag(flag)) {
@@ -150,7 +148,6 @@ public final class RealmInfo {
 				}
 			}
 			addFlags(children, enabled::contains);
-			addRoutes(children, template.routes());
 			return new Entry(title(name), children);
 		} catch (IOException | RuntimeException exception) {
 			return new Entry(title(name) + " " + Lang.t("realmscore.info.tag.unreadable"), List.of(exception.getMessage()));
@@ -166,8 +163,23 @@ public final class RealmInfo {
 			.anyMatch(realm -> templateId.equals(realm.realmTemplateId) && realm.runtimeDimensionIdIfLoaded(dimension) >= 0);
 	}
 
-	private static String dimensionLine(String dimension, boolean persistent, boolean loaded) {
-		return dimension(dimension) + " " + flagName(Lang.t("realmscore.info.label.persistent")) + ": " + bool(persistent) + " " + flagName(Lang.t("realmscore.info.label.loaded")) + ": " + bool(loaded);
+	private static void addDimensions(List<String> children, List<String> dimensions, Predicate<String> persistent, Predicate<String> loaded, Predicate<String> templateBased) {
+		children.add(label(Lang.t("realmscore.info.label.dimensions")));
+		List<String> ordered = new ArrayList<>(dimensions);
+		ordered.sort(Comparator.comparing((String dimension) -> !loaded.test(dimension)));
+		for (String dimension : ordered) {
+			StringBuilder line = new StringBuilder(" ").append(dimension(dimension));
+			if (persistent.test(dimension)) {
+				line.append(' ').append(Lang.t("realmscore.info.tag.persistent_dimension"));
+			}
+			if (templateBased.test(dimension)) {
+				line.append(' ').append(Lang.t("realmscore.info.tag.template_dimension"));
+			}
+			if (loaded.test(dimension)) {
+				line.append(' ').append(Lang.t("realmscore.info.tag.loaded"));
+			}
+			children.add(line.toString());
+		}
 	}
 
 	private static void addFlags(List<String> children, Predicate<RealmFlag> flags) {
@@ -194,12 +206,23 @@ public final class RealmInfo {
 	}
 
 	private static void addRoutes(List<String> children, Map<Integer, RouteTarget> routes) {
-		if (routes.isEmpty()) {
-			return;
-		}
 		children.add(label(Lang.t("realmscore.info.label.routes")));
-		new TreeMap<>(routes).forEach((requested, target) ->
-			children.add(" " + dimension(Integer.toString(requested)) + " → " + target.serialize()));
+		Set<Integer> ids = new TreeSet<>(RealmDimension.defaultAndModDimensionIds());
+		ids.addAll(routes.keySet());
+		for (int requested : ids) {
+			RouteTarget target = routes.get(requested);
+			if (target == null) {
+				children.add(" " + dimension(Integer.toString(requested)) + " → local:" + RealmDimension.implicitIdFor(requested) + " " + Lang.t("realmscore.info.tag.default"));
+				continue;
+			}
+			children.add(" " + dimension(Integer.toString(requested)) + " → " + target.destination());
+			if (target.coordinates() != null) {
+				children.add("  " + label(Lang.t("realmscore.info.label.coordinates")) + target.coordinates().x() + "," + target.coordinates().y() + "," + target.coordinates().z());
+			}
+			if (!target.connectPortal()) {
+				children.add("  " + flagName(Lang.t("realmscore.info.flag.connect_portal")) + ": " + bool(false));
+			}
+		}
 	}
 
 	private static String label(String text) {

@@ -10,18 +10,23 @@ Personal realms give every player a private persistent realm of their own. The f
 
 ```text
 /realms settings personalRealms true
-/realms settings personalTemplate <template|none>   optional
+/realms settings personalTemplate <template|none>   optional, default none (DEFAULT)
 ```
+
+The template is shared by all players. Only operators can change it, with `/realms settings`; players cannot pick their own.
 
 `personalRealms` is read once at startup and cached; if you edit `config/realmscore.properties` by hand, restart the server.
 
 ## For players
 
 ```text
-/realms personal
+/realms personal [enter]   go to your realm (the first use creates it)
+/realms personal leave     return to the overworld
+/realms personal info      show your realm's details
+/realms personal reset     wipe your realm and start it over
 ```
 
-The first use creates the realm `personal_<username>`; later uses take the player back to it. It is built from the template set by `personalTemplate` (`DEFAULT` if none), shares the player's normal inventory, and unloads when empty.
+The first `enter` creates the realm `personal_<username>`; later uses take the player back to it. `info` never creates the realm. `reset` deletes everything in the realm, including its saved player data, and regenerates it the next time it loads; it is not undoable. It is built from the template set by `personalTemplate` (`DEFAULT` if none), shares the player's normal inventory, and unloads when empty.
 
 Players cannot create realms whose names start with `personal`.
 

@@ -23,7 +23,7 @@ Realm realm = Realm.of(RealmId.of("arena"));
 | `addDimension(server, id, baseDimensionId, worldType)` | Add a custom dimension. `baseDimensionId` is `0` overworld, `1` nether or `2` drift; `worldType` may be `null`. |
 | `setFlag(server, key, value)` | Set a flag or key, using the same keys and values as `/realms instance set`. |
 | `setUnloadWhenIdle(server, boolean)` | Shortcut for the `unloadWhenIdle` flag. |
-| `sendPlayer(server, player, DyeColor)` | Send a player to the origin dimension. |
+| `sendPlayer(server, player)` | Send a player to the origin dimension. |
 | `routeToBtaDimension`, `routeToLocal`, `routeTo`, `clearRoute` | Portal routing, see [Routing](routing.md). |
 
 ## Template
@@ -63,7 +63,7 @@ WorldServer world = dimension.getWorld();
 | `getRuntimeDimensionId()` | The BTA dimension ID used while it is loaded. |
 | `load(server)` | Load it and return its runtime dimension ID. |
 | `getWorld()` | The BTA `WorldServer`, once loaded. |
-| `sendPlayer(server, player, DyeColor, Vector3dc)` | Teleport a player here. A `null` position uses the saved or spawn position. |
+| `sendPlayer(server, player, Vector3dc)` | Teleport a player here. A `null` position uses the saved or spawn position. |
 
 ## Realms
 
@@ -74,7 +74,7 @@ Static lookups for working with BTA dimension IDs:
 | `isRealmDimension(int)` | Whether a runtime dimension ID belongs to a realm. |
 | `getRealm(int)` | The realm of a runtime dimension ID, or `null`. |
 | `getDimension(int)` | The `RealmDimension` of a runtime dimension ID, or `null`. |
-| `sendPlayerToDimension(server, player, id, DyeColor, Vector3dc)` | Send a player to a dimension **without** routing. |
+| `sendPlayerToDimension(server, player, id, Vector3dc)` | Send a player to a dimension **without** routing. |
 
 ## IDs
 

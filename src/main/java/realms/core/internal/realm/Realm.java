@@ -228,7 +228,7 @@ public final class Realm {
 		return realmTemplateId != null && !realmTemplateId.equals(BASE_REALM_ID);
 	}
 
-	boolean isTemplateBased(String dimensionId) {
+	public boolean isTemplateBased(String dimensionId) {
 		return hasTemplate() || dimensionSources.containsKey(dimensionId);
 	}
 

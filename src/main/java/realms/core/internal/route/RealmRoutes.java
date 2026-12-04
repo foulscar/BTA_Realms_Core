@@ -34,6 +34,13 @@ public final class RealmRoutes {
 
 	static final ThreadLocal<Vector3dc> TRANSFER_COORDINATES = new ThreadLocal<>();
 
+	/** Set when the resolved route has connectPortal=false, so the transfer arrives without a portal. */
+	static final ThreadLocal<Boolean> TRANSFER_BYPASS_PORTAL = new ThreadLocal<>();
+
+	public static boolean bypassesPortalConnection() {
+		return Boolean.TRUE.equals(TRANSFER_BYPASS_PORTAL.get());
+	}
+
 	public static void clearRoute(String realmId, int requestedDimensionId) throws IOException {
 		changeRoute(requireRealm(realmId), requestedDimensionId, null);
 	}
@@ -65,7 +72,7 @@ public final class RealmRoutes {
 		if (route == null) {
 			MetadataTags.remove(registry, realm.routeKey(requestedDimensionId));
 		} else {
-			MetadataTags.set(registry, realm.routeKey(requestedDimensionId), route.serialize());
+			MetadataTags.setRoute(registry, realm.routeKey(requestedDimensionId), route);
 		}
 	}
 
@@ -84,19 +91,23 @@ public final class RealmRoutes {
 
 	public static int resolveTransferTarget(int sourceDimensionId, int targetDimensionId) {
 		if (EXPLICIT_TRANSFER.get()) {
+			TRANSFER_BYPASS_PORTAL.remove();
 			return targetDimensionId;
 		}
 		Realm sourceRealm = realmOfDimension(sourceDimensionId);
 		if (sourceRealm == null) {
 			TRANSFER_COORDINATES.remove();
+			TRANSFER_BYPASS_PORTAL.remove();
 			return targetDimensionId;
 		}
 		RouteTarget route = sourceRealm.routes.get(targetDimensionId);
 		if (route != null) {
 			TRANSFER_COORDINATES.set(route.coordinates());
+			TRANSFER_BYPASS_PORTAL.set(!route.connectPortal());
 			return resolveRouteTarget(sourceRealm, route);
 		}
 		TRANSFER_COORDINATES.remove();
+		TRANSFER_BYPASS_PORTAL.remove();
 		return resolveLocalDimension(sourceRealm, targetDimensionId);
 	}
 
@@ -120,8 +131,7 @@ public final class RealmRoutes {
 
 	private static int resolveRouteTarget(Realm sourceRealm, RouteTarget route) {
 		return switch (route.kind()) {
-			case GLOBAL -> route.runtimeDimensionId();
-			case LOCAL -> requireLoadedDimension(sourceRealm.id, route.dimensionId());
+			case LOCAL -> requireLoadedDimension(sourceRealm.id, route.dimensionId() == null ? sourceRealm.originDimensionId : route.dimensionId());
 			case REALM -> {
 				Realm destination = loadPersistentRealm(loadedServer, route.realmId());
 				if (destination == null) {
@@ -165,12 +175,12 @@ public final class RealmRoutes {
 		if (target.kind() != RouteTarget.Kind.REALM || !oldId.equals(target.realmId())) {
 			return target;
 		}
-		return RouteTarget.realm(newId, target.dimensionId(), target.coordinates());
+		return RouteTarget.realm(newId, target.dimensionId(), target.coordinates()).withConnectPortal(target.connectPortal());
 	}
 
 	public static void saveRoutes(Realm realmInstance) {
 		for (Map.Entry<Integer, RouteTarget> route : realmInstance.routes.entrySet()) {
-			MetadataTags.set(registry, realmInstance.routeKey(route.getKey()), route.getValue().serialize());
+			MetadataTags.setRoute(registry, realmInstance.routeKey(route.getKey()), route.getValue());
 		}
 	}
 }
