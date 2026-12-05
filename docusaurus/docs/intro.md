@@ -28,7 +28,7 @@ The world itself still lives where BTA puts it. Realms! Core groups, configures 
 - **Persistence per dimension**: a persistent dimension is saved to disk and survives restarts; a temporary one is deleted when its realm unloads.
 - **Flags**: per-realm behaviour for shared player saves, unloading, loading at startup, respawn location and saved position.
 - **Routing**: a portal request from a realm's nether or drift can be sent to another dimension, another realm, or a fixed position in either.
-- **Personal realms** (optional): one persistent realm per player, created on first use.
+- **Personal realms** (optional): one persistent realm per player, created on first use. Players can invite online friends into their realm, with a temporary invite that expires and is cancelled when either side leaves or logs out.
 
 Typical uses are minigame and event worlds created from a template and discarded afterwards, persistent side worlds that are reset on a schedule, per-player worlds, and portals between worlds.
 

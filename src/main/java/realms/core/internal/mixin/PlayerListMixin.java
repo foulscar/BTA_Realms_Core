@@ -1,5 +1,6 @@
 package realms.core.internal.mixin;
 
+import realms.core.internal.route.PersonalInvites;
 import realms.core.internal.route.PlayerLanding;
 import realms.core.internal.realm.RealmUnloading;
 import realms.core.internal.storage.RealmPlayerSaves;
@@ -131,6 +132,7 @@ public abstract class PlayerListMixin {
 		}
 
 		if (source != null && !RealmRoutes.inSameRealm(source, player.dimension)) {
+			PersonalInvites.cancelFrom(MinecraftServer.getInstance(), player.uuid);
 			RealmUnloading.onPlayerLeftDimension(MinecraftServer.getInstance(), source, player);
 		}
 	}
@@ -143,6 +145,9 @@ public abstract class PlayerListMixin {
 		realmscore$sourceDimension.remove();
 
 		if (respawned != null) {
+			if (source != null && !RealmRoutes.inSameRealm(source, respawned.dimension)) {
+				PersonalInvites.cancelFrom(MinecraftServer.getInstance(), player.uuid);
+			}
 			PlayerLanding.carryLoadingPumpkin(player, respawned);
 			if (PlayerLanding.sameBaseDimension(source == null ? player.dimension : source, respawned.dimension)) {
 				PlayerLanding.holdUntilChunksSent(respawned);
@@ -162,6 +167,7 @@ public abstract class PlayerListMixin {
 
 	@Inject(method = "playerLoggedOut", at = @At("TAIL"))
 	private void realmscore$unloadAfterLogout(PlayerServer player, CallbackInfo ci) {
+		PersonalInvites.onLogout(MinecraftServer.getInstance(), player.uuid);
 		RealmUnloading.onPlayerLeftDimension(MinecraftServer.getInstance(), player.dimension, player);
 	}
 

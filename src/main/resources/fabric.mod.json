@@ -8,8 +8,8 @@
 		"foulscar"
 	],
 	"contact": {
-		"homepage": "",
-		"sources": ""
+		"homepage": "https://foulscar.github.io/BTA_Realms_Core/",
+		"sources": "https://github.com/foulscar/BTA_Realms_Core"
 	},
 	"icon": "icon.png",
 	"license": "CC0-1.0",

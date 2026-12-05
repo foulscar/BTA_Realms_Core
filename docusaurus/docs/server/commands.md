@@ -19,9 +19,11 @@ Many commands take a **target**: `realm` for a whole realm, or `realm:dimension`
 | `/realms` or `/realms info` | Version, your location, and the number of loaded realms and templates. |
 | `/realms help [command]` | Command list, or help for one command. |
 | `/realms personal [enter]` | Go to your own persistent realm. Only available when [personal realms](personal-realms.md) are on. |
-| `/realms personal leave` | Return to the overworld from your personal realm. |
+| `/realms personal leave` | Return to the overworld from any personal realm, including one you were invited to. |
 | `/realms personal info` | Show your personal realm's details. |
 | `/realms personal reset` | Wipe your personal realm and regenerate it from its template. Players inside are moved out first. |
+| `/realms personal invite <player>` | Invite an online player to your personal realm. Only works while you are inside it. |
+| `/realms personal accept <player>` | Accept a pending invite from that player and arrive at their current position, placed on the ground. |
 
 ## Instances (realms)
 

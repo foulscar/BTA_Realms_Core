@@ -34,6 +34,9 @@ public final class RealmRoutes {
 
 	static final ThreadLocal<Vector3dc> TRANSFER_COORDINATES = new ThreadLocal<>();
 
+	/** Set for transfers whose coordinates are a landing spot: the player is snapped to ground and held like any arrival. */
+	static final ThreadLocal<Boolean> TRANSFER_LANDING = ThreadLocal.withInitial(() -> false);
+
 	/** Set when the resolved route has connectPortal=false, so the transfer arrives without a portal. */
 	static final ThreadLocal<Boolean> TRANSFER_BYPASS_PORTAL = new ThreadLocal<>();
 

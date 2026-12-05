@@ -1,6 +1,7 @@
 package realms.core.internal.route;
 
 import realms.core.internal.realm.Realm;
+import realms.core.internal.realm.RealmDimensions;
 import realms.core.internal.storage.RealmPlayerSaves.SavedLocation;
 import org.joml.Vector3dc;
 import net.minecraft.core.world.pos.TilePos;
@@ -8,6 +9,7 @@ import static realms.core.internal.realm.RealmRegistry.getClientDimensionId;
 import static realms.core.internal.realm.RealmRegistry.isRealmDimension;
 import static realms.core.internal.route.RealmRoutes.TRANSFER_BYPASS_PORTAL;
 import static realms.core.internal.route.RealmRoutes.TRANSFER_COORDINATES;
+import static realms.core.internal.route.RealmRoutes.TRANSFER_LANDING;
 import static realms.core.internal.route.RealmRoutes.realmOfDimension;
 import static realms.core.internal.route.RealmRoutes.resolveLocalDimension;
 import static realms.core.internal.storage.RealmPlayerSaves.takeSavedLocation;
@@ -53,6 +55,7 @@ public final class PlayerLanding {
 	private static final Set<PlayerServer> LOADING_PUMPKINS = Collections.newSetFromMap(new WeakHashMap<>());
 	// Sent on the next tick so it follows command feedback (e.g. "Teleported yourself...") sent during the current tick.
 	private static final Set<PlayerServer> PENDING_LOADING_MESSAGES = Collections.newSetFromMap(new WeakHashMap<>());
+	private static final Map<PlayerServer, String> REALM_LAST_SEEN = new WeakHashMap<>();
 
 	private record LandingHold(int dimensionId, double x, double y, double z, float yaw, float pitch, int ticks, boolean inPlace, boolean standing) {
 	}
@@ -219,10 +222,21 @@ public final class PlayerLanding {
 			&& Math.abs(z - hold.z()) <= LANDING_REPORT_RADIUS;
 	}
 
+	/** Tells a player who has just entered a personal realm, anyone's, how to leave it. Covers every way of arriving. */
+	private static void announcePersonalRealmEntry(PlayerServer player) {
+		Realm realm = realmOfDimension(player.dimension);
+		String realmId = realm == null ? "" : realm.id;
+		String previous = REALM_LAST_SEEN.put(player, realmId);
+		if (!realmId.equals(previous) && RealmDimensions.isPersonal(player.dimension)) {
+			player.sendMessage(Lang.t("realmscore.route.personal_leave_hint"));
+		}
+	}
+
 	public static void tickLandingHold(PlayerServer player) {
 		if (PENDING_LOADING_MESSAGES.remove(player)) {
 			player.sendMessage(Lang.t("realmscore.route.loading_dimension"));
 		}
+		announcePersonalRealmEntry(player);
 		LandingHold hold = LANDING_HOLDS.get(player);
 		if (hold == null) {
 			return;
@@ -264,11 +278,12 @@ public final class PlayerLanding {
 	public static boolean applyTransferCoordinates(PlayerServer player, int sourceDimensionId, boolean generatePortal) {
 		Vector3dc coordinates = TRANSFER_COORDINATES.get();
 		TRANSFER_COORDINATES.remove();
+		boolean landing = TRANSFER_LANDING.get();
 		// connectPortal=false routes build no portal, so they use the realm's saved location before the worldspawn.
 		boolean bypassPortal = Boolean.TRUE.equals(TRANSFER_BYPASS_PORTAL.get());
 		TRANSFER_BYPASS_PORTAL.remove();
 		SavedLocation saved = takeSavedLocation();
-		boolean explicit = coordinates != null;
+		boolean explicit = coordinates != null && !landing;
 		if (coordinates == null && saved != null && (!generatePortal || bypassPortal)) {
 			coordinates = saved.in(player.dimension);
 		}

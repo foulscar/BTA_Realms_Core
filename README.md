@@ -2,15 +2,13 @@
 
 # Realms! Core
 
-> 📖 **Read the documentation: <https://foulscar.github.io/BTA_Realms_Core/>**
+> 📖 **Read the documentation: <https://foulscar.github.io/BTA_Realms_Core>**
 >
 > [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation) · [Quick start](https://foulscar.github.io/BTA_Realms_Core/server/quick-start) · [Commands](https://foulscar.github.io/BTA_Realms_Core/server/commands) · [Mod developer API](https://foulscar.github.io/BTA_Realms_Core/api/overview)
 
 Realms! Core is a server-side Fabric mod for [Better than Adventure](https://www.betterthanadventure.net/) 8.0.1. It adds **realms**: named groups of dimensions that can be created, loaded, unloaded and deleted while the server is running. Clients are not modified; players connect with an unmodified BTA 8.0.1 client.
 
 It is also a **library with a public API**: other mods can create and manage realms, templates and dimensions through the `realms.core` package. See the [API overview](https://foulscar.github.io/BTA_Realms_Core/api/overview).
-
-> **WIP!** Close to a release. Big things await!
 
 ## Features
 
@@ -19,7 +17,7 @@ It is also a **library with a public API**: other mods can create and manage rea
 - **Per-dimension persistence**: persistent dimensions survive restarts; temporary ones are deleted when their realm unloads.
 - **Flags**: per-realm behaviour for shared player saves, unloading, loading at startup, respawn location and saved position.
 - **Routing**: send a nether or drift portal to another dimension, another realm, or a fixed position.
-- **Personal realms** (optional): one persistent realm per player, created on first use.
+- **Personal realms** (optional): one persistent realm per player, created on first use. Players can invite online friends into their realm with `/realms personal invite <player>`; invitees accept with `/realms personal accept <player>`.
 - **Public API**: depend on the mod and manage realms from your own code (`Realm`, `Template`, `RealmDimension`, `Realms`).
 
 Realms are a wrapper: BTA still generates, ticks, saves and networks the worlds. Realms! Core groups, configures and routes them.

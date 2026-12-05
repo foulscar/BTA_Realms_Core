@@ -9,16 +9,21 @@ import static realms.core.internal.command.RealmCommand.OVERWORLD_DIMENSION_ID;
 import static realms.core.internal.command.CommandSupport.literal;
 import static realms.core.internal.command.CommandSupport.requirePlayer;
 import static realms.core.internal.command.CommandSupport.run;
-import realms.core.internal.realm.Realm;
+import static realms.core.internal.command.CommandSupport.stringArgument;
+import static realms.core.internal.command.CommandSuggestions.suggest;
+import realms.core.internal.realm.RealmDimensions;
 import realms.core.internal.realm.RealmSettings;
-import realms.core.internal.route.RealmRoutes;
+import realms.core.internal.route.PersonalInvites;
 import realms.core.internal.util.Lang;
+import java.util.List;
+import com.mojang.brigadier.arguments.ArgumentTypeString;
 import com.mojang.brigadier.builder.ArgumentBuilderLiteral;
+import com.mojang.brigadier.builder.ArgumentBuilderRequired;
 import net.minecraft.core.net.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.player.PlayerServer;
 
-/** The {@code /realms personal} branch: bare or {@code enter} goes to your realm, {@code leave} returns you, {@code info} shows it, {@code reset} wipes it. */
+/** The {@code /realms personal} branch: bare or {@code enter} goes to your realm, {@code leave} returns you, {@code info} shows it, {@code reset} wipes it, {@code invite}/{@code accept} bring players to your position. */
 final class PersonalCommand {
 	private PersonalCommand() {
 	}
@@ -30,7 +35,39 @@ final class PersonalCommand {
 			.then(literal("enter").executes(context -> enter(context.getSource())))
 			.then(literal("leave").executes(context -> leave(context.getSource())))
 			.then(literal("info").executes(context -> info(context.getSource())))
-			.then(literal("reset").executes(context -> reset(context.getSource())));
+			.then(literal("reset").executes(context -> reset(context.getSource())))
+			.then(literal("invite").then(ArgumentBuilderRequired.<CommandSource, String>argument("player", ArgumentTypeString.word())
+				.suggests((context, builder) -> suggest(PersonalInvites.onlineNames(MinecraftServer.getInstance()), builder))
+				.executes(context -> invite(context.getSource(), stringArgument(context, "player")))))
+			.then(literal("accept").then(ArgumentBuilderRequired.<CommandSource, String>argument("player", ArgumentTypeString.word())
+				.suggests((context, builder) -> suggest(pendingSenders(context.getSource()), builder))
+				.executes(context -> accept(context.getSource(), stringArgument(context, "player")))));
+	}
+
+	private static int invite(CommandSource source, String target) {
+		PlayerServer player = requirePlayer(source);
+		if (player == null) {
+			return 0;
+		}
+		return run(source, () -> {
+			PersonalInvites.invite(MinecraftServer.getInstance(), player, target);
+			return 1;
+		});
+	}
+
+	private static List<String> pendingSenders(CommandSource source) {
+		return source.getSender() instanceof PlayerServer player ? PersonalInvites.pendingSenderNames(player.uuid) : List.of();
+	}
+
+	private static int accept(CommandSource source, String sender) {
+		PlayerServer player = requirePlayer(source);
+		if (player == null) {
+			return 0;
+		}
+		return run(source, () -> {
+			PersonalInvites.accept(MinecraftServer.getInstance(), player, sender);
+			return 1;
+		});
 	}
 
 	private static int enter(CommandSource source) {
@@ -51,14 +88,11 @@ final class PersonalCommand {
 			return 0;
 		}
 		return run(source, () -> {
-			MinecraftServer server = MinecraftServer.getInstance();
-			String personal = personalRealmIdOf(server, player.uuid);
-			Realm here = RealmRoutes.realmOfDimension(player.world.dimension.id);
-			if (personal == null || here == null || !personal.equals(here.id)) {
-				source.sendMessage(Lang.t("realmscore.command.not_in_personal"));
+			if (!RealmDimensions.isPersonal(player.world.dimension.id)) {
+				source.sendMessage(Lang.t("realmscore.command.leave_not_personal"));
 				return 0;
 			}
-			sendPlayerToDimension(server, player, OVERWORLD_DIMENSION_ID);
+			sendPlayerToDimension(MinecraftServer.getInstance(), player, OVERWORLD_DIMENSION_ID);
 			return 1;
 		});
 	}
