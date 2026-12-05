@@ -30,7 +30,7 @@ Realms are a wrapper: BTA still generates, ticks, saves and networks the worlds.
 
 ## Install
 
-Copy `realmscore-<version>.jar` into the server's `mods/` directory and start the server. If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start. See [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation).
+Download `realmscore-<version>.jar` from the [Releases](https://github.com/foulscar/BTA_Realms_Core/releases) page and copy it into the server's `mods/` directory and start the server. If your server already has a world in `world/`, set `level-name=world` in `server.properties` before the first start. See [Installation](https://foulscar.github.io/BTA_Realms_Core/server/installation).
 
 ## Quick start
 
