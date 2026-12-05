@@ -18,6 +18,8 @@ import net.minecraft.core.block.Blocks;
 import net.minecraft.core.block.material.Material;
 import net.minecraft.core.block.material.Materials;
 import net.minecraft.core.item.ItemStack;
+import net.minecraft.core.player.gamemode.Gamemode;
+import net.minecraft.core.player.gamemode.Gamemodes;
 import net.minecraft.core.player.inventory.container.ContainerInventory;
 import net.minecraft.core.player.inventory.menu.MenuAbstract;
 import net.minecraft.core.player.inventory.slot.Slot;
@@ -49,6 +51,8 @@ public final class PlayerLanding {
 	private static final double RESTING_TOLERANCE = 0.01;
 	private static final double LANDING_REPORT_RADIUS = 0.5;
 	private static final Map<PlayerServer, LandingHold> LANDING_HOLDS = new WeakHashMap<>();
+	// The gamemode a held player had before the hold switched them to spectator; restored on release.
+	private static final Map<PlayerServer, Gamemode> HELD_GAMEMODES = new WeakHashMap<>();
 	// Head armor index; its inventory-container index is MAIN_INVENTORY_SIZE + HEAD_ARMOR.
 	private static final int HEAD_ARMOR = 0;
 	private static final int HEAD_SLOT = ContainerInventory.MAIN_INVENTORY_SIZE + HEAD_ARMOR;
@@ -120,12 +124,30 @@ public final class PlayerLanding {
 		player.setPos(player.x, y, player.z);
 		PENDING_LOADING_MESSAGES.add(player);
 		placeLoadingPumpkin(player);
+		enterSpectator(player);
 		LANDING_HOLDS.put(player, new LandingHold(player.dimension, player.x, y, player.z, player.yRot, player.xRot, 0, false, false));
 	}
 
 	public static void releaseHold(PlayerServer player) {
 		LANDING_HOLDS.remove(player);
 		restoreHead(player);
+		restoreGamemode(player);
+	}
+
+	/** Spectator keeps a held player from interacting with the world. A re-hold keeps the gamemode saved by the first one. */
+	private static void enterSpectator(PlayerServer player) {
+		if (HELD_GAMEMODES.containsKey(player)) {
+			return;
+		}
+		HELD_GAMEMODES.put(player, player.getGamemode());
+		player.setGamemode(Gamemodes.SPECTATOR);
+	}
+
+	private static void restoreGamemode(PlayerServer player) {
+		Gamemode previous = HELD_GAMEMODES.remove(player);
+		if (previous != null) {
+			player.setGamemode(previous);
+		}
 	}
 
 	/** Shows a loading pumpkin on the client only; the server's head slot keeps the real item. */

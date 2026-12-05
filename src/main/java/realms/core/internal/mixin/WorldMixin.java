@@ -4,6 +4,7 @@ import realms.core.internal.storage.RealmLevelData;
 import realms.core.internal.realm.RealmRegistry;
 import net.minecraft.core.world.Dimension;
 import net.minecraft.core.world.World;
+import net.minecraft.core.world.save.DimensionData;
 import net.minecraft.core.world.save.LevelData;
 import net.minecraft.core.world.save.LevelStorage;
 import org.spongepowered.asm.mixin.Final;
@@ -30,6 +31,10 @@ public abstract class WorldMixin {
 	@Final
 	@Mutable
 	private LevelStorage levelStorage;
+
+	@Shadow
+	@Final
+	private DimensionData dimensionData;
 
 	@Inject(
 		method = "<init>(Lnet/minecraft/core/world/World;Lnet/minecraft/core/world/settings/WorldConfiguration;Lnet/minecraft/core/world/Dimension;)V",
@@ -59,6 +64,8 @@ public abstract class WorldMixin {
 	private void realmscore$saveRealmLevelData(CallbackInfo ci) {
 		if (RealmRegistry.isRealmDimension(dimension.id)) {
 			RealmLevelData.saveRealmLevelData(dimension.id, levelData);
+			// Per-dimension data holds the weather state; vanilla saves it here, but we cancel that path.
+			levelStorage.saveDimensionData(dimension.id, dimensionData);
 			ci.cancel();
 		}
 	}
