@@ -12,7 +12,7 @@ It is also a **library with a public API**: other mods can create and manage rea
 
 ## Features
 
-- **Templates**: saved sets of dimensions (terrain and settings) that realms are copied from.
+- **Templates**: saved sets of dimensions (chunk-data and settings) that realms are copied from.
 - **Realms (instances)**: created from a template, named automatically or by you. Loaded on demand, unloaded when idle.
 - **Per-dimension persistence**: persistent dimensions survive restarts; temporary ones are deleted when their realm unloads.
 - **Flags**: per-realm behaviour for shared player saves, unloading, loading at startup, respawn location and saved position.
