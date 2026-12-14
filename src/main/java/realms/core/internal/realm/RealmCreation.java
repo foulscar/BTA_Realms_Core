@@ -50,6 +50,7 @@ import static realms.core.internal.realm.RealmDimensions.requireWorldType;
 import static realms.core.internal.realm.PersonalRealms.RESERVED_PREFIX;
 import static realms.core.internal.realm.PersonalRealms.isPersonalRealm;
 import static realms.core.internal.realm.RealmReset.refreshTemplateWorldspawn;
+import static realms.core.internal.realm.RealmFlags.setDimensionPersistent;
 import static realms.core.internal.realm.RealmInstanceManager.LOGGER;
 import static realms.core.internal.realm.RealmInstanceManager.ensureLoaded;
 import static realms.core.internal.realm.RealmInstanceManager.requirePersistentRealm;
@@ -297,7 +298,9 @@ public final class RealmCreation {
 			if (!realmInstance.isTemplateBased(name)) {
 				realmInstance.setDimensionSeed(name, ThreadLocalRandom.current().nextLong());
 			}
-			persistDimension(realmInstance, name);
+			if (realmInstance.isPersistent()) {
+				setDimensionPersistent(realmInstance, name, true);
+			}
 			return name;
 		} finally {
 			discardIfEmpty(server, realmInstance);

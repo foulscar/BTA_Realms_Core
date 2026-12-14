@@ -43,7 +43,7 @@ Persistence is set **per dimension**.
 - A **persistent** dimension is written to disk and survives restarts.
 - A **temporary** dimension is never saved and is deleted when its realm unloads.
 
-A realm is persistent when at least one of its dimensions is. Persistent realms are stored under `realms_PERSISTENT/` and come back after a restart; realms with only temporary dimensions are scratch worlds.
+A realm is persistent when at least one of its dimensions is. Persistent realms are stored under `realms_PERSISTENT/` and come back after a restart; realms with only temporary dimensions are scratch worlds. A dimension added to a persistent realm is persistent by default; set `persistent.<dimension>` to `false` before loading it to make it temporary.
 
 ## Loaded or unloaded
 

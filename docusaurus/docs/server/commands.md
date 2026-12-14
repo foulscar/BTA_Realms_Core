@@ -35,7 +35,7 @@ Many commands take a **target**: `realm` for a whole realm, or `realm:dimension`
 | `instance create <realm> from <template>` | New realm with a name you choose. |
 | `instance create <name>` | When no template has that name: an empty realm of that name, made from `DEFAULT`. |
 | `instance create <realm>:<dim> from <template>[:<dim>]` | Add a dimension copied from a template (creates the realm first if needed). |
-| `instance create <realm>:<dim> <base>` | Add a custom dimension. `<base>` is `overworld`, `nether`, `drift`, or a world type. |
+| `instance create <realm>:<dim> [<base>]` | Add a custom dimension. `<base>` is `overworld`, `nether`, `drift`, or a world type. It defaults to `overworld`. |
 | `instance enter <realm[:dim]>` | Move yourself in, loading it if needed. |
 | `instance leave` | Leave the realm you are in. |
 | `instance load <realm[:dim]>` | Load without entering. |

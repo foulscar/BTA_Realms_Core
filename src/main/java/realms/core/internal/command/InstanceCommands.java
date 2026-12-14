@@ -37,7 +37,6 @@ import static realms.core.internal.command.CommandSupport.run;
 import static realms.core.internal.command.CommandSupport.setNode;
 import static realms.core.internal.command.CommandSupport.stringArgument;
 import static realms.core.internal.command.CommandSupport.targetCommand;
-import static realms.core.internal.command.TemplateCommands.sendBaseHints;
 
 /** The {@code /realms instance} subcommands. */
 final class InstanceCommands {
@@ -155,8 +154,7 @@ final class InstanceCommands {
 			base = choice.base();
 			worldType = choice.worldType();
 		} else {
-			sendBaseHints(source);
-			return 0;
+			base = OVERWORLD_DIMENSION_ID;
 		}
 		if (loadPersistentRealm(server, parsed.realm()) == null) {
 			createRealm(server, parsed.realm(), copyFrom == null ? null : copyFrom.realm());
